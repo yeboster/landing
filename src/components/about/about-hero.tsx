@@ -4,7 +4,6 @@ import { AvailabilityBadge } from '@/components/availability-badge'
 import { RevealGroup, RevealItem } from '@/components/motion/reveal'
 import { ButtonLink } from '@/components/ui/button'
 import { Eyebrow } from '@/components/ui/eyebrow'
-import { scaleIn } from '@/lib/motion'
 import { site } from '@/lib/site'
 
 import { HeroGlow } from './hero-glow'
@@ -18,7 +17,7 @@ const facts = [
 
 export function AboutHero() {
   return (
-    <section data-print="hide" aria-labelledby="about-title" className="relative overflow-hidden pb-16 pt-16 md:pb-24 md:pt-24">
+    <section data-print="hide" aria-labelledby="about-title" className="relative overflow-hidden pb-14 pt-32 md:pb-20 md:pt-40">
       <HeroGlow />
 
       <div className="container relative grid gap-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-end lg:gap-16">
@@ -46,7 +45,7 @@ export function AboutHero() {
         </RevealGroup>
 
         <RevealGroup immediate delay={0.15} interval={0.05} className="lg:pb-2">
-          <RevealItem variants={scaleIn} className="rounded-3xl border border-border bg-card/80 p-6 shadow-soft backdrop-blur">
+          <RevealItem className="rounded-3xl border border-border bg-card/80 p-6 shadow-soft backdrop-blur">
             <AvailabilityBadge />
             <dl className="mt-6 divide-y divide-border text-sm">
               {facts.map((fact) => (

@@ -15,7 +15,7 @@ export function TerminalSection() {
         description={
           <>
             Type <kbd className="rounded-md border border-border bg-card px-1.5 py-0.5 font-mono text-sm text-foreground">help</kbd>{' '}
-            to see what it knows.
+            or tap a command below.
           </>
         }
       />

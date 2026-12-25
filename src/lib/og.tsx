@@ -18,13 +18,13 @@ export const contentType = 'image/png'
  * from globals.css by value. Keep these in step with `.dark` there.
  */
 const color = {
-  background: '#111827', // --background (dark)
-  card: '#1f2937', // --card (dark)
-  border: '#374151', // --border (dark)
-  foreground: '#f3f4f6', // --foreground (dark)
-  muted: '#9ca3af', // --muted-foreground (dark)
+  background: '#14101a', // --background (dark)
+  card: '#201a29', // --card (dark)
+  border: '#3a3147', // --border (dark)
+  foreground: '#f3f0f6', // --foreground (dark)
+  muted: '#aca3b8', // --muted-foreground (dark)
   brand: '#9f4f9d', // --brand
-  brandInk: '#cb85c9', // --brand-ink (dark)
+  brandInk: '#d38fd1', // --brand-ink (dark)
 }
 
 // Inlined at render time: satori cannot resolve site-relative URLs.

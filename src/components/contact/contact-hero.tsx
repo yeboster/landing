@@ -7,11 +7,8 @@ import { site } from '@/lib/site'
 
 export function ContactHero() {
   return (
-    <section className="relative w-full pb-12 pt-16 md:pb-16 md:pt-28">
-      <Aurora maxOffset={14}>
-        <div className="aurora absolute inset-x-0 -top-40 mx-auto h-[420px] w-[min(680px,100%)] rounded-full bg-brand/15 blur-3xl dark:bg-brand/20" />
-        <div className="aurora absolute -right-40 top-16 h-[300px] w-[420px] rounded-full bg-brand-strong/10 blur-3xl [animation-delay:-8s] dark:bg-brand-strong/15" />
-      </Aurora>
+    <section className="relative w-full pb-12 pt-32 md:pb-14 md:pt-40">
+      <Aurora maxOffset={14} />
 
       <div className="container relative z-10 flex max-w-3xl flex-col items-center text-center">
         <Reveal immediate>
@@ -23,10 +20,10 @@ export function ContactHero() {
             <SplitText text="connect" by="word" gradient />
           </em>
         </h1>
-        <Reveal immediate delay={0.2}>
+        <Reveal immediate delay={0.1}>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">{site.availability.detail}</p>
         </Reveal>
-        <Reveal immediate delay={0.3} className="mt-6">
+        <Reveal immediate delay={0.16} className="mt-6">
           <AvailabilityBadge />
         </Reveal>
       </div>

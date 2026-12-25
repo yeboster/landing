@@ -9,7 +9,7 @@ import { ParisNow } from './paris-now'
 
 export function NowHero() {
   return (
-    <section aria-labelledby="now-title" className="relative overflow-hidden pb-16 pt-16 md:pb-24 md:pt-24">
+    <section aria-labelledby="now-title" className="relative overflow-hidden pb-14 pt-32 md:pb-20 md:pt-40">
       <HeroGlow />
 
       <RevealGroup immediate interval={0.06} className="container relative">

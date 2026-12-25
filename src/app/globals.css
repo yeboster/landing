@@ -4,25 +4,23 @@
 
 /*
  * Design tokens, as RGB channels so Tailwind can apply opacity (`bg-brand/10`).
- * Neutrals follow Tailwind's gray scale the site was tuned on, so the WCAG AA
- * contrast pass still holds. Muted text on light is a touch darker than gray-500,
- * which misses AA (4.39:1) on the gray-100 `subtle` and `muted` surfaces.
- * Brand hue comes from the logo: #9f4f9d.
+ * Neutrals carry a little of the brand plum (#9f4f9d, from the logo) so greys and
+ * accent read as one palette. Every text/surface pair below is at least 5:1.
  */
 @layer base {
   :root {
     color-scheme: light;
-    --background: 249 250 251; /* gray-50 */
-    --foreground: 17 24 39; /* gray-900 */
-    --subtle: 243 244 246; /* gray-100: alternate section background */
+    --background: 250 249 251; /* #faf9fb */
+    --foreground: 26 19 32; /* #1a1320 */
+    --subtle: 244 242 246; /* alternate section background */
     --card: 255 255 255;
-    --muted: 243 244 246; /* gray-100: chips, hovers */
-    --muted-foreground: 104 111 125; /* 4.59:1 on gray-100 */
-    --border: 229 231 235; /* gray-200 */
+    --muted: 244 242 246; /* chips, hovers */
+    --muted-foreground: 107 99 117; /* 5.1:1 on subtle */
+    --border: 230 225 234;
 
     --brand: 159 79 157; /* #9f4f9d */
     --brand-strong: 122 58 120; /* #7a3a78 */
-    --brand-ink: 159 79 157; /* #9f4f9d, 5.1:1 on white */
+    --brand-ink: 142 64 140; /* 5.8:1 on subtle, AA on the hero glow */
     --brand-soft: 248 238 248;
 
     /* Kept for components that read the accent from CSS (focus ring, canvas). */
@@ -31,17 +29,17 @@
 
   .dark {
     color-scheme: dark;
-    --background: 17 24 39; /* gray-900 */
-    --foreground: 243 244 246; /* gray-100 */
-    --subtle: 24 32 47; /* gray-800 at 50% over gray-900 */
-    --card: 31 41 55; /* gray-800 */
-    --muted: 55 65 81; /* gray-700 */
-    --muted-foreground: 156 163 175; /* gray-400 */
-    --border: 55 65 81; /* gray-700 */
+    --background: 20 16 26; /* #14101a */
+    --foreground: 243 240 246; /* #f3f0f6 */
+    --subtle: 26 21 34;
+    --card: 32 26 41; /* #201a29 */
+    --muted: 54 46 67;
+    --muted-foreground: 172 163 184; /* #aca3b8, 5.3:1 on muted */
+    --border: 58 49 71; /* #3a3147 */
 
-    --brand-strong: 192 111 190; /* #c06fbe */
-    --brand-ink: 203 133 201; /* #cb85c9, AA on gray-900 */
-    --brand-soft: 52 33 58;
+    --brand-strong: 168 86 166; /* white text on it keeps AA */
+    --brand-ink: 211 143 209; /* #d38fd1, 5.3:1 on muted */
+    --brand-soft: 56 33 60;
 
     /* The logo hue is under 3:1 on dark cards, too faint for a focus ring. */
     --accent: rgb(var(--brand-ink));
@@ -103,6 +101,32 @@
     mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 100%);
   }
 }
+
+/*
+ * Above-the-fold entrances. CSS rather than Motion: they start with the first
+ * paint, so a headline never waits for JavaScript to become visible. Filled
+ * backwards only, so nothing keeps a transform once it has arrived.
+ */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-y, 14px));
+  }
+}
+
+.enter,
+.enter-group > * {
+  animation: enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.enter-group > * {
+  animation-delay: calc(var(--enter-delay, 0s) + var(--enter-index, 0) * var(--enter-step, 0.06s));
+}
+
+.enter-group > :nth-child(2) { --enter-index: 1; }
+.enter-group > :nth-child(3) { --enter-index: 2; }
+.enter-group > :nth-child(4) { --enter-index: 3; }
+.enter-group > :nth-child(n + 5) { --enter-index: 4; }
 
 /* Hero glow blobs. */
 @keyframes aurora {
@@ -196,8 +220,10 @@
     transition-duration: 0.01ms !important;
   }
 
-  .grain {
-    animation: none;
+  .grain,
+  .enter,
+  .enter-group > * {
+    animation: none !important;
   }
 
   /* Motion animates through JS, so the CSS overrides above never reach the
@@ -231,7 +257,6 @@
     -webkit-print-color-adjust: exact;
   }
 
-  header:not(.print-only),
   nav,
   footer,
   .grain,
@@ -245,12 +270,29 @@
     display: block !important;
   }
 
+  .enter,
+  .enter-group > * {
+    animation: none !important;
+  }
+
   /* Entrance animations leave `opacity:0` inline on anything never scrolled
      into view, which would print as blank sections. */
   [style*='opacity:0;'],
   [style*='opacity: 0;'] {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  /* On screen a hero slides under the transparent navbar; paper has no navbar. */
+  main {
+    margin-top: 0 !important;
+  }
+
+  /* The page margin is the only gutter, so every line shares one left edge. */
+  main .container {
+    max-width: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
 
   main > section,
@@ -266,6 +308,8 @@
   main a[href^='http']::after {
     content: ' (' attr(href) ')';
     font-size: 0.75em;
+    /* Card titles stretch this same ::after over the card; on paper it is just text. */
+    position: static !important;
   }
 
   h1,

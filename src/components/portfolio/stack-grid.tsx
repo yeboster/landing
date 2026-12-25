@@ -6,7 +6,7 @@ import { TagList } from './tag-list'
 
 export function StackGrid() {
   return (
-    <RevealGroup as="ul" className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-3">
+    <RevealGroup as="ul" className="grid gap-6 md:grid-cols-3">
       {skills.map(({ icon: Icon, title, description, tags }) => (
         <RevealItem as="li" key={title}>
           <Card className="group flex h-full flex-col p-6 md:p-6">

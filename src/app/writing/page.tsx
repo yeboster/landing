@@ -16,7 +16,7 @@ export default function WritingPage() {
   const posts = getPosts()
 
   return (
-    <main className="flex-1 overflow-hidden">
+    <main className="-mt-16 flex-1 overflow-hidden">
       <WritingHero />
       <section aria-label="Posts" className="w-full pb-24 md:pb-32">
         <div className="container max-w-3xl">

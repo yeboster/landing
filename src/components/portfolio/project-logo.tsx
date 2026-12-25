@@ -14,7 +14,18 @@ const sizes = {
  * backgrounds, so a deliberate white plate reads as intended in both themes
  * instead of as a white box on a dark card.
  */
-export function ProjectLogo({ project, size = 'md', className }: { project: Project; size?: keyof typeof sizes; className?: string }) {
+export function ProjectLogo({
+  project,
+  size = 'md',
+  alt = project.alt,
+  className,
+}: {
+  project: Project
+  size?: keyof typeof sizes
+  /** Pass "" when the project's name sits right beside the logo. */
+  alt?: string
+  className?: string
+}) {
   const s = sizes[size]
   const Icon = project.icon
   return (
@@ -26,7 +37,7 @@ export function ProjectLogo({ project, size = 'md', className }: { project: Proj
       )}
     >
       {project.image ? (
-        <Image src={project.image} alt={project.alt} height={s.image} className="h-full w-auto max-w-full object-contain" />
+        <Image src={project.image} alt={alt} height={s.image} className="h-full w-auto max-w-full object-contain" />
       ) : Icon ? (
         <Icon aria-hidden className={cn('text-brand', s.icon)} />
       ) : null}
@@ -34,44 +45,32 @@ export function ProjectLogo({ project, size = 'md', className }: { project: Proj
   )
 }
 
-/** Framed preview area at the top of a project card. */
+/** Framed preview on wide or featured cards; just the logo, beside the text, on small ones. */
 export function ProjectPreview({
   project,
-  hasCaseStudy,
   featured = false,
 }: {
   project: Project
-  hasCaseStudy: boolean
   featured?: boolean
 }) {
   return (
     <div
       className={cn(
-        'relative flex items-center justify-center overflow-hidden bg-subtle',
-        featured ? 'min-h-64 border-b border-border md:min-h-80 md:border-b-0 md:border-r' : 'h-44 border-b border-border'
+        'relative flex justify-center',
+        featured
+          ? 'min-h-52 items-center overflow-hidden border-b border-border bg-subtle md:min-h-80 md:border-b-0 md:border-r'
+          : 'items-start pl-5 pt-5 lg:h-44 lg:items-center lg:border-b lg:border-border lg:bg-subtle lg:p-0'
       )}
     >
-      <div aria-hidden className="bg-grid mask-radial absolute inset-0" />
+      <div aria-hidden className={cn('bg-grid mask-radial absolute inset-0', !featured && 'hidden lg:block')} />
       <ProjectLogo
         project={project}
         size={featured ? 'lg' : 'md'}
-        className="transition-transform duration-500 ease-out-expo group-hover:scale-105"
+        className={cn(
+          'transition-transform duration-500 ease-out-expo group-hover:scale-105',
+          !featured && 'max-lg:size-14 max-lg:rounded-xl max-lg:p-2'
+        )}
       />
-      {hasCaseStudy && <CaseStudyBadge className="absolute left-4 top-4" />}
     </div>
-  )
-}
-
-export function CaseStudyBadge({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand-soft px-2.5 py-1 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-brand-ink',
-        className
-      )}
-    >
-      <span aria-hidden className="size-1.5 rounded-full bg-brand" />
-      Case study
-    </span>
   )
 }

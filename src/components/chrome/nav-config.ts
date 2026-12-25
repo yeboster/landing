@@ -4,16 +4,20 @@ export type NavLink = { href: string; label: string }
 
 /**
  * Primary navigation, in the order a hiring manager or a client wants it:
- * proof first, then who, then thinking, then contact.
+ * proof first, then who, then thinking, then contact. Until a post is
+ * published /now takes the third spot, so the top bar never leads to an empty
+ * page; the footer links to both.
  */
-export const primaryNav: NavLink[] = [
-  { href: '/portfolio', label: 'Work' },
-  { href: '/about', label: 'About' },
-  { href: '/writing', label: 'Writing' },
-  { href: '/contact', label: 'Contact' },
-]
+export function primaryNav(hasPosts: boolean): NavLink[] {
+  return [
+    { href: '/portfolio', label: 'Work' },
+    { href: '/about', label: 'About' },
+    hasPosts ? { href: '/writing', label: 'Writing' } : { href: '/now', label: 'Now' },
+    { href: '/contact', label: 'Contact' },
+  ]
+}
 
-/** The footer adds /now and the printable résumé, which don't earn a spot in the top bar. */
+/** The footer lists every page, plus the printable résumé. */
 export const footerNav: NavLink[] = [
   { href: '/portfolio', label: 'Work' },
   { href: '/about', label: 'About' },

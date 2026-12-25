@@ -42,8 +42,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f9fafb' },
-    { media: '(prefers-color-scheme: dark)', color: '#111827' },
+    { media: '(prefers-color-scheme: light)', color: '#faf9fb' },
+    { media: '(prefers-color-scheme: dark)', color: '#14101a' },
   ],
 }
 
@@ -63,6 +63,8 @@ const personSchema = {
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const posts = getPosts()
+
   return (
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
       <head>
@@ -83,10 +85,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <MotionProvider>
             <ScrollProgress />
             <Cursor />
-            <CommandPaletteHost posts={getPosts()} />
+            <CommandPaletteHost posts={posts} />
             <KonamiMatrix />
             <div className="flex min-h-screen flex-col bg-background text-foreground transition-colors duration-300">
-              <Navbar />
+              <Navbar hasPosts={posts.length > 0} />
               <div id="main-content" tabIndex={-1} className="h-16" data-print="hide" />
               {children}
             </div>

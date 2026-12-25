@@ -24,7 +24,7 @@ export const metadata: Metadata = pageMetadata({
  */
 export default function AboutPage() {
   return (
-    <main className="flex-1 overflow-x-clip print:[&_*]:!transform-none print:[&_*]:!opacity-100">
+    <main className="-mt-16 flex-1 overflow-x-clip print:[&_*]:!transform-none print:[&_*]:!opacity-100">
       <PrintMasthead />
       <AboutHero />
       <CareerTimeline />

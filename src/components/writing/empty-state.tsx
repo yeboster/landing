@@ -39,14 +39,14 @@ export function WritingEmptyState() {
       <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm">
         <a
           href={RSS_PATH}
-          className="inline-flex items-center gap-1.5 font-medium text-brand-ink underline decoration-brand-ink/30 underline-offset-4 transition-colors hover:decoration-brand-ink"
+          className="inline-flex items-center gap-1.5 py-1 font-medium text-brand-ink underline decoration-brand-ink/30 underline-offset-4 transition-colors hover:decoration-brand-ink"
         >
           <Rss aria-hidden className="size-3.5" />
           Get the first one via RSS
         </a>
         <Link
           href="/contact"
-          className="group inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+          className="group inline-flex items-center gap-1.5 py-1 text-muted-foreground transition-colors hover:text-foreground"
         >
           Or ask me directly
           <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />

@@ -14,7 +14,7 @@ const socials = [
 ]
 
 const linkClass =
-  'group inline-flex items-center gap-2.5 rounded text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground [&_svg]:size-4 [&_svg]:shrink-0'
+  'group inline-flex items-center gap-2.5 rounded py-1 text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground [&_svg]:size-4 [&_svg]:shrink-0'
 
 function ColumnTitle({ id, children }: { id: string; children: React.ReactNode }) {
   return (
@@ -40,8 +40,8 @@ export function Footer() {
       </h2>
 
       <div className="container py-14 md:py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          <div className="sm:col-span-2 lg:col-span-5">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-8">
+          <div className="col-span-2 lg:col-span-5">
             <Link href="/" className="inline-flex items-center gap-2.5 rounded-lg">
               <Logo width={28} height={28} alt="" className="size-7" />
               <span className="text-base font-semibold tracking-tight text-foreground">{site.person}</span>
@@ -60,9 +60,9 @@ export function Footer() {
 
           <nav aria-labelledby="footer-navigate" className="lg:col-span-2">
             <ColumnTitle id="footer-navigate">Navigate</ColumnTitle>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-3 space-y-1">
               {footerNav.map((link) => (
-                <li key={link.label}>
+                <li key={link.label} className="flex">
                   <Link href={link.href} className={linkClass}>
                     {link.label}
                   </Link>
@@ -73,9 +73,9 @@ export function Footer() {
 
           <div className="lg:col-span-2">
             <ColumnTitle id="footer-elsewhere">Elsewhere</ColumnTitle>
-            <ul aria-labelledby="footer-elsewhere" className="mt-4 space-y-3">
+            <ul aria-labelledby="footer-elsewhere" className="mt-3 space-y-1">
               {socials.map((social) => (
-                <li key={social.label}>
+                <li key={social.label} className="flex">
                   <a href={social.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
                     {social.icon}
                     {social.label}
@@ -86,16 +86,16 @@ export function Footer() {
             </ul>
           </div>
 
-          <div className="sm:col-span-2 lg:col-span-3">
+          <div className="col-span-2 lg:col-span-3">
             <ColumnTitle id="footer-contact">Contact</ColumnTitle>
-            <ul aria-labelledby="footer-contact" className="mt-4 space-y-3">
-              <li>
+            <ul aria-labelledby="footer-contact" className="mt-3 space-y-1">
+              <li className="flex">
                 <a href={`mailto:${site.email}`} className={linkClass}>
                   <Mail aria-hidden="true" />
                   {site.email}
                 </a>
               </li>
-              <li>
+              <li className="flex">
                 <a href={site.booking} target="_blank" rel="noopener noreferrer" className={linkClass}>
                   <CalendarDays aria-hidden="true" />
                   Book a call
@@ -107,7 +107,7 @@ export function Footer() {
                 </a>
               </li>
             </ul>
-            <p className="mt-4 text-xs text-muted-foreground">I reply within {site.responseTime}.</p>
+            <p className="mt-3 text-xs text-muted-foreground">I reply within {site.responseTime}.</p>
           </div>
         </div>
 

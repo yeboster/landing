@@ -5,14 +5,15 @@ import { Card } from '@/components/ui/card'
 import { formatDate, readingTime } from '@/lib/post'
 import { projectLinks, type Project } from '@/lib/projects-data'
 import type { CaseStudy } from '@/lib/projects'
+import { cn } from '@/lib/utils'
 
 import { TagList } from './tag-list'
 
 const linkIcons = { website: Globe, source: Code2 }
 
-function Row({ term, children }: { term: string; children: React.ReactNode }) {
+function Row({ term, className, children }: { term: string; className?: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className={cn('flex flex-col gap-2', className)}>
       <dt className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{term}</dt>
       <dd className="text-sm text-foreground">{children}</dd>
     </div>
@@ -32,11 +33,9 @@ export function CaseStudyMeta({ study, project }: { study: CaseStudy; project?: 
         <Row term="Reading time">{readingTime(study.content)} min</Row>
         {project?.role && <Row term="Role">{project.role}</Row>}
         {study.tags.length > 0 && (
-          <div className="col-span-2 lg:col-span-1">
-            <Row term="Stack">
-              <TagList tags={study.tags} label="Stack" />
-            </Row>
-          </div>
+          <Row term="Stack" className="col-span-2 lg:col-span-1">
+            <TagList tags={study.tags} label="Stack" />
+          </Row>
         )}
       </dl>
       {links.length > 0 && (

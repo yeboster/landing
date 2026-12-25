@@ -17,7 +17,7 @@ const HELP_LINES = [
   '  skills            tech stack',
   '  projects          things I have built',
   '  contact           how to reach me',
-  '  open <page>       jump to about | portfolio | contact | now',
+  '  open <page>       jump to about | portfolio | writing | contact | now',
   '  socials           social links',
   '  clear             clear the screen',
 ]
@@ -41,10 +41,14 @@ const PROJECTS_LINES = [
 const ROUTES: Record<string, string> = {
   about: '/about',
   portfolio: '/portfolio',
+  writing: '/writing',
   contact: '/contact',
   now: '/now',
   home: '/',
 }
+
+/** One-tap commands, for touch visitors and anyone who would rather not type. */
+const QUICK_COMMANDS = ['help', 'whoami', 'skills', 'projects', 'contact', 'clear']
 
 const MAX_HISTORY = 100
 const TYPE_INTERVAL_MS = 18
@@ -155,7 +159,7 @@ export function TerminalCard() {
           pushLine({ type: 'out', text: `→ navigating to ${path}` })
           router.push(path)
         } else {
-          pushLine({ type: 'out', text: 'usage: open <about|portfolio|contact|now|home>' })
+          pushLine({ type: 'out', text: 'usage: open <about|portfolio|writing|contact|now|home>' })
         }
         break
       }
@@ -216,7 +220,7 @@ export function TerminalCard() {
         <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground/15" />
         <span className="ml-3 text-xs text-muted-foreground">marco@bon.so ~ zsh</span>
       </div>
-      <div ref={scrollRef} className="h-80 overflow-y-auto px-5 py-4 leading-relaxed">
+      <div ref={scrollRef} className="h-72 overflow-y-auto overscroll-contain px-5 py-4 leading-relaxed">
         {/* Announces command output. Off while the intro types itself out, letter by letter. */}
         <div role="log" aria-live={ready ? 'polite' : 'off'} aria-label="Terminal output" className="space-y-1">
           {lines.map((line, i) => (
@@ -252,6 +256,25 @@ export function TerminalCard() {
             />
           </div>
         )}
+      </div>
+      {/* Its own click handling: tapping a command must not focus the prompt, which opens the phone keyboard. */}
+      <div
+        role="group"
+        aria-label="Quick commands"
+        onClick={(e) => e.stopPropagation()}
+        className="flex flex-wrap gap-2 border-t border-border bg-subtle px-4 py-3"
+      >
+        {QUICK_COMMANDS.map((command) => (
+          <button
+            key={command}
+            type="button"
+            disabled={!ready}
+            onClick={() => runCommand(command)}
+            className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors duration-200 hover:border-brand/40 hover:text-brand-ink disabled:opacity-50"
+          >
+            {command}
+          </button>
+        ))}
       </div>
     </motion.div>
   )

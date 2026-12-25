@@ -73,11 +73,11 @@ export function GithubStats() {
       <dl ref={ref} className="grid grid-cols-3 gap-3" aria-busy={loading || undefined}>
         {STATS.map(({ key, label, icon }) => (
           // dt comes first for assistive tech; `order` puts the number on top.
-          <div key={key} className="flex min-w-0 flex-col rounded-2xl border border-border bg-subtle px-3 py-4 sm:px-4">
+          <div key={key} className="flex min-w-0 flex-col rounded-2xl border border-border bg-subtle px-2 py-4 sm:px-3 lg:px-4">
             <span aria-hidden="true" className="order-1 text-brand-ink [&_svg]:size-4">
               {icon}
             </span>
-            <dt className="order-3 mt-1 truncate font-mono text-[10px] uppercase tracking-wider text-muted-foreground sm:text-[11px]">{label}</dt>
+            <dt className="order-3 mt-1 text-[11px] text-muted-foreground sm:text-xs">{label}</dt>
             <dd className="order-2 mt-2 text-2xl font-semibold tabular-nums tracking-tight">
               {loading ? (
                 <span className="block h-8 w-12 animate-pulse rounded-md bg-muted" aria-hidden="true" />

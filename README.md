@@ -65,7 +65,8 @@ sends messages from the browser straight to FormSubmit.
 - Theme: the `dark` class on `<html>` is the source of truth. An inline script in
   `src/app/layout.tsx` sets it before hydration from `localStorage.theme` or
   `prefers-color-scheme`.
-- Entrance animations start at inline `opacity: 0`. A `<noscript>` style in
+- Above the fold, entrances are CSS (`.enter` in `src/app/globals.css`) so content shows with
+  the first paint. Scroll-in entrances start at inline `opacity: 0`: a `<noscript>` style in
   `src/app/layout.tsx` and a `prefers-reduced-motion` rule in `src/app/globals.css` keep
   the content visible.
 - Markdown is rendered to React elements without `dangerouslySetInnerHTML`. Link and
@@ -149,7 +150,7 @@ and `font-serif` (Instrument Serif, for one emphasised word per heading at most)
 
 - **Never invent a number.** A claim on this site should survive being asked about in an
   interview. If a metric is unknown, describe the outcome qualitatively instead.
-- Entrance animations set `opacity: 0` inline and rely on JS to reveal content. Two safety
+- Scroll-in entrances set `opacity: 0` inline and rely on JS to reveal content. Two safety
   nets keep the page readable anyway: a `<noscript>` style block in `src/app/layout.tsx`,
   and a rule in `src/app/globals.css` that pins those elements visible under
   `prefers-reduced-motion`.

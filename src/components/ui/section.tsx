@@ -13,7 +13,7 @@ type SectionProps = React.HTMLAttributes<HTMLElement> & {
 const Section = React.forwardRef<HTMLElement, SectionProps>(({ className, tone = 'default', children, ...props }, ref) => (
   <section
     ref={ref}
-    className={cn('relative w-full py-20 md:py-28', tone === 'subtle' && 'border-y border-border bg-subtle', className)}
+    className={cn('relative w-full py-16 md:py-24', tone === 'subtle' && 'border-y border-border bg-subtle', className)}
     {...props}
   >
     <div className="container">{children}</div>
@@ -36,14 +36,14 @@ type SectionHeaderProps = {
 /** Eyebrow + title + description, with a staggered entrance. */
 function SectionHeader({ eyebrow, title, description, align = 'center', titleId, action, className }: SectionHeaderProps) {
   const text = (
-    <div className={cn('flex flex-col gap-4', align === 'center' ? 'mx-auto max-w-2xl items-center text-center' : 'max-w-2xl items-start')}>
+    <div className={cn('flex flex-col gap-3', align === 'center' ? 'mx-auto max-w-2xl items-center text-center' : 'max-w-2xl items-start')}>
       {eyebrow && (
         <Reveal>
           <Eyebrow>{eyebrow}</Eyebrow>
         </Reveal>
       )}
       <Reveal delay={0.05}>
-        <h2 id={titleId} className="text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">
+        <h2 id={titleId} className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {title}
         </h2>
       </Reveal>
@@ -55,10 +55,10 @@ function SectionHeader({ eyebrow, title, description, align = 'center', titleId,
     </div>
   )
 
-  if (!action) return <div className={cn('mb-12 md:mb-16', className)}>{text}</div>
+  if (!action) return <div className={cn('mb-10 md:mb-12', className)}>{text}</div>
 
   return (
-    <div className={cn('mb-12 flex flex-col gap-6 md:mb-16 md:flex-row md:items-end md:justify-between', className)}>
+    <div className={cn('mb-10 flex flex-col gap-5 md:mb-12 md:flex-row md:items-end md:justify-between', className)}>
       {text}
       <Reveal delay={0.15} className="shrink-0">
         {action}

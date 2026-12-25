@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: '404 — command not found' }
 const routes = [
   { command: 'cd ~', href: '/', note: 'home' },
   { command: 'ls ~/work', href: '/portfolio', note: 'projects and case studies' },
-  { command: 'cat ~/writing', href: '/writing', note: 'notes from the build' },
+  { command: 'whoami', href: '/about', note: 'career and skills' },
   { command: 'mail marco', href: '/contact', note: 'get in touch' },
 ]
 
@@ -23,7 +23,7 @@ function Prompt() {
 
 export default function NotFound() {
   return (
-    <main className="relative flex flex-1 items-center overflow-hidden py-20 md:py-28">
+    <main className="relative -mt-16 flex flex-1 items-center overflow-hidden pb-20 pt-32 md:pb-24">
       <div aria-hidden="true" className="bg-grid mask-radial pointer-events-none absolute inset-0" />
 
       <div className="container relative flex flex-col items-center text-center">

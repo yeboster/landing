@@ -7,7 +7,7 @@ Site-chrome helpers: the navigation link lists with their active-path rule, and 
 ## Interface
 
 - `type NavLink = { href: string; label: string }`. `[nav-config.ts:NavLink]`
-- `primaryNav: NavLink[]`: Work `/portfolio`, About `/about`, Writing `/writing`, Contact `/contact`. `[nav-config.ts:primaryNav]`
+- `primaryNav(hasPosts: boolean): NavLink[]`: Work `/portfolio`, About `/about`, Writing `/writing` (Now `/now` until a post is published), Contact `/contact`. `[nav-config.ts:primaryNav]`
 - `footerNav: NavLink[]`: Work, About, Writing, Now `/now`, Résumé (`site.resumePath`), Contact. `[nav-config.ts:footerNav]`
 - `isActivePath(pathname, href): boolean`. `[nav-config.ts:isActivePath]`
 - `useModifierKey(): string`: returns `'⌘'` or `'Ctrl'`. `[palette-trigger.tsx:useModifierKey]`

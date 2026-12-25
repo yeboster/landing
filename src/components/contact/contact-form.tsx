@@ -34,7 +34,8 @@ function validate(field: Required, raw: string) {
 }
 
 const control = cn(
-  'block w-full rounded-xl border border-border bg-background px-4 text-[15px] text-foreground shadow-sm',
+  // The scroll margin keeps the label clear of the navbar when an invalid field is focused.
+  'block w-full scroll-mt-12 rounded-xl border border-border bg-background px-4 text-[15px] text-foreground shadow-sm',
   'transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground hover:border-foreground/25',
   'focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/20 focus-visible:outline-none',
   'aria-[invalid=true]:border-red-500/80 aria-[invalid=true]:focus:ring-red-500/20',
@@ -372,7 +373,7 @@ export function ContactForm() {
               Or email{' '}
               <a
                 href={`mailto:${site.email}`}
-                className="font-mono text-[13px] text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-brand-ink hover:decoration-brand-ink"
+                className="inline-block py-1 font-mono text-[13px] text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-brand-ink hover:decoration-brand-ink"
               >
                 {site.email}
               </a>

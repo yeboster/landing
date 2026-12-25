@@ -5,7 +5,7 @@ import { ButtonLink } from '@/components/ui/button'
 import { Section } from '@/components/ui/section'
 import { site } from '@/lib/site'
 
-/** Closing call to action for the work pages. */
+/** Closing call to action for the work pages and /now. */
 export function ContactCta({ title = 'Have a project in mind?' }: { title?: string }) {
   return (
     <Section aria-labelledby="contact-cta-title">

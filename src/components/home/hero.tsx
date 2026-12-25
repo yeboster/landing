@@ -25,18 +25,23 @@ export function Hero() {
           <SplitText text={site.person} by="letter" />
         </h1>
 
-        <Reveal immediate delay={0.35}>
-          <p className="mt-6 font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground sm:text-sm">
-            {site.role} at {site.company} · {city} ·{' '}
-            <RotatingText words={specialisms} className="text-brand-ink" />
+        <Reveal immediate delay={0.12}>
+          <p className="mt-6 flex flex-col items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground sm:text-sm">
+            <span>
+              {site.role} at {site.company}
+              {/* No room for it on the narrowest phones, where the dot would start a line. */}
+              <span className="hidden min-[380px]:inline"> · {city}</span>
+            </span>
+            {/* On its own line: beside the role it reserved the longest word's width and pushed the line off centre. */}
+            <RotatingText words={specialisms} className="justify-items-center text-center text-brand-ink" />
           </p>
         </Reveal>
 
-        <Reveal immediate delay={0.45}>
+        <Reveal immediate delay={0.18}>
           <p className="mt-6 max-w-xl text-balance text-lg leading-relaxed text-muted-foreground md:text-xl">{site.pitch}</p>
         </Reveal>
 
-        <Reveal immediate delay={0.55} className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <Reveal immediate delay={0.24} className="mt-10 flex flex-wrap items-center justify-center gap-3">
           <MagneticLink href="/portfolio">
             See the work
             <ArrowRight aria-hidden="true" className="transition-transform duration-300 ease-out-expo group-hover/button:translate-x-0.5" />

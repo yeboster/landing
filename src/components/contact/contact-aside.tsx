@@ -22,7 +22,7 @@ function Label({ id, children }: { id: string; children: React.ReactNode }) {
 /** Everything that isn't the form: what's a fit, how fast I reply, and the other ways in. */
 export function ContactAside() {
   return (
-    <RevealGroup as="div" immediate delay={0.3} className="flex flex-col gap-10 lg:sticky lg:top-24 lg:self-start">
+    <RevealGroup as="div" immediate delay={0.24} className="flex flex-col gap-10 lg:sticky lg:top-24 lg:self-start">
       <RevealItem>
         <section aria-labelledby="contact-fit">
         <Label id="contact-fit">Good fit</Label>

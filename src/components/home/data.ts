@@ -24,9 +24,7 @@ export const currentWork = {
   tags: ['Rails 8', 'Sidekiq', 'LLM', 'React'],
 }
 
-export const manifesto = `${site.role} at ${site.company} in ${city}, building anti-fraud products and AI features on Rails. Outside work: a Talos Kubernetes home cluster run through GitOps, and AI agents that automate my own workflow.`
-
-export const nowStack = ['TypeScript', 'Rust', 'Kubernetes', 'Rails']
+export const sideStack = ['Kubernetes', 'FluxCD', 'TypeScript', 'Next.js']
 
 /** "A, B, and C": the engagement list as a sentence, casing untouched. */
 export const engagementsSentence = new Intl.ListFormat('en', { type: 'conjunction' }).format(site.engagements)

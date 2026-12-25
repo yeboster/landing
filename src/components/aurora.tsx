@@ -7,12 +7,6 @@ import { useReducedMotion } from '@/components/use-reduced-motion'
 import { cn } from '@/lib/utils'
 
 interface AuroraProps {
-  /**
-   * Custom glow layers. Optional: without children Aurora renders the
-   * standard brand glow. Children should carry the `aurora` class to get the
-   * slow float keyframes from globals.css.
-   */
-  children?: React.ReactNode
   /** Maximum parallax offset per axis, in px. Defaults to 12. */
   maxOffset?: number
   className?: string
@@ -24,7 +18,7 @@ interface AuroraProps {
  * `inset-x-0 mx-auto` centres the main glow because the `aurora` keyframes
  * own `transform`, which would discard a `-translate-x-1/2`.
  */
-function DefaultGlow() {
+function Glow() {
   return (
     <>
       <div
@@ -47,7 +41,7 @@ function DefaultGlow() {
  * visitors get the static glow; the CSS float is neutralised globally under
  * reduced motion.
  */
-export function Aurora({ children, maxOffset = 12, className }: AuroraProps) {
+export function Aurora({ maxOffset = 12, className }: AuroraProps) {
   const reduce = useReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
   const mx = useMotionValue(0)
@@ -84,9 +78,13 @@ export function Aurora({ children, maxOffset = 12, className }: AuroraProps) {
   }, [reduce, maxOffset, mx, my])
 
   return (
-    <div ref={ref} aria-hidden="true" className={cn('pointer-events-none absolute inset-0 overflow-hidden', className)}>
+    <div ref={ref} aria-hidden="true" className={cn(
+        // Faded out before the bottom edge, so the glow never ends in a hard line.
+        'pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,black_45%,transparent)]',
+        className
+      )}>
       <motion.div style={{ x, y }} className="absolute inset-0">
-        {children ?? <DefaultGlow />}
+        <Glow />
       </motion.div>
     </div>
   )

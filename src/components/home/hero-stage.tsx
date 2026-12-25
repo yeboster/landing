@@ -16,7 +16,7 @@ export function HeroStage({ children, labelledBy }: { children: React.ReactNode;
   return (
     <section
       aria-labelledby={labelledBy}
-      className="relative isolate w-full overflow-hidden py-24 md:py-32 lg:py-40"
+      className="relative isolate w-full overflow-hidden pb-20 pt-36 md:pb-28 md:pt-48"
       onMouseMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect()
         dotGridRef.current?.setPointer(e.clientX - rect.left, e.clientY - rect.top)

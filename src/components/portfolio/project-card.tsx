@@ -22,7 +22,7 @@ const linkIcons = { website: Globe, source: Code2 }
 // The title link stretches over the whole card; its outline is drawn inside the
 // overlay (the card clips overflow) so keyboard focus frames the whole card.
 const stretched =
-  "after:absolute after:inset-0 after:z-0 after:rounded-3xl after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-brand"
+  "after:absolute after:inset-0 after:z-0 after:rounded-3xl after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-[var(--accent)]"
 
 /**
  * One project, as a whole-card click target. Secondary links sit above the
@@ -60,13 +60,14 @@ export function ProjectCard({
     <Card
       interactive
       className={cn(
-        'group flex h-full flex-col overflow-hidden p-0 md:p-0',
-        featured && 'md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'
+        'group flex h-full overflow-hidden p-0 md:p-0',
+        // Beside the logo on small screens, under it once three cards fit in a row.
+        featured ? 'flex-col md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]' : 'flex-row lg:flex-col'
       )}
     >
-      <ProjectPreview project={project} hasCaseStudy={hasCaseStudy} featured={featured} />
+      <ProjectPreview project={project} featured={featured} />
 
-      <div className={cn('flex grow flex-col p-6', featured && 'md:justify-center md:p-10')}>
+      <div className={cn('flex min-w-0 grow flex-col', featured ? 'p-6 md:justify-center md:p-10' : 'p-5 lg:p-6')}>
         {featured && (
           <p className="mb-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Featured project</p>
         )}
@@ -77,9 +78,9 @@ export function ProjectCard({
 
         <TagList tags={project.tags} className="mt-5" />
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4 text-sm font-medium">
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-border pt-3 text-sm font-medium">
           {/* Visual cue only: the stretched title link already carries this destination. */}
-          <span aria-hidden className={cn('inline-flex items-center gap-1.5', hasCaseStudy ? 'text-brand-ink' : 'text-foreground')}>
+          <span aria-hidden className={cn('inline-flex items-center gap-1.5 py-1', hasCaseStudy ? 'text-brand-ink' : 'text-foreground')}>
             {target.cue}
             {target.external ? (
               <ArrowUpRight className="size-3.5 transition-transform duration-300 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -95,7 +96,7 @@ export function ProjectCard({
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative z-10 inline-flex items-center gap-1.5 rounded text-muted-foreground transition-colors hover:text-foreground"
+                className="relative z-10 inline-flex items-center gap-1.5 rounded py-1 text-muted-foreground transition-colors hover:text-foreground"
               >
                 <Icon aria-hidden className="size-3.5" />
                 {link.label}

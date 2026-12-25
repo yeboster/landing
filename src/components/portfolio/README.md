@@ -8,7 +8,7 @@ Components for the portfolio index and the case-study pages: hero, project cards
 
 - `PortfolioHero({ projectCount, caseStudyCount })`. `[portfolio-hero.tsx:PortfolioHero]`
 - `ProjectCard({ project, hasCaseStudy, featured? = false, headingLevel? = 'h3' })`. `[project-card.tsx:ProjectCard]`
-- `ProjectLogo({ project, size? = 'md', className? })`, `ProjectPreview({ project, hasCaseStudy, featured? })` and `CaseStudyBadge({ className? })`. `[project-logo.tsx:ProjectLogo]` `[project-logo.tsx:ProjectPreview]` `[project-logo.tsx:CaseStudyBadge]`
+- `ProjectLogo({ project, size? = 'md', alt? = project.alt, className? })` and `ProjectPreview({ project, featured? })`. `[project-logo.tsx:ProjectLogo]` `[project-logo.tsx:ProjectPreview]`
 - `CaseStudyMeta({ study: CaseStudy, project?: Project })`. `[case-study-meta.tsx:CaseStudyMeta]`
 - `CaseStudyNav({ slug })`. `[case-study-nav.tsx:CaseStudyNav]`
 - `StackGrid()` renders `skills`; `ProfileLinks()` renders `profiles`. `[stack-grid.tsx:StackGrid]` `[profile-links.tsx:ProfileLinks]`
@@ -31,7 +31,7 @@ Components for the portfolio index and the case-study pages: hero, project cards
 
 - `CaseStudyNav` calls `getCaseStudies()` from `@/lib/projects` during render. `[case-study-nav.tsx:ordered]`
 - External links open with `target="_blank" rel="noopener noreferrer"`. `[project-card.tsx:ProjectCard]` `[profile-links.tsx:ProfileLinks]` `CaseStudyMeta` (`ButtonLink external`) and `ContactCta` (`ButtonLink href={site.booking}`, an `https://` URL) do the same through `ButtonLink`. `[case-study-meta.tsx:CaseStudyMeta]` `[contact-cta.tsx:ContactCta]`
-- No file here adds fetch, timers, storage or listeners itself. Rendered children do: `PortfolioHero` renders `Aurora` (pointer listeners, `requestAnimationFrame`) and `ProfileLinks` renders `TiltCard` (`matchMedia` listener, pointer handlers); see `../README.md`. `[portfolio-hero.tsx:PortfolioHero]` `[profile-links.tsx:ProfileLinks]`
+- No file here adds fetch, timers, storage or listeners itself. A rendered child does: `PortfolioHero` renders `Aurora` (pointer listeners, `requestAnimationFrame`); see `../README.md`. `[portfolio-hero.tsx:PortfolioHero]`
 
 ## Verification
 

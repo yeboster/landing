@@ -33,7 +33,7 @@ export function PaletteTrigger({ variant = 'field', className }: PaletteTriggerP
         aria-label="Search the site"
         aria-haspopup="dialog"
         className={cn(
-          'inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground',
+          'inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground',
           className
         )}
       >

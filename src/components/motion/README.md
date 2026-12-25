@@ -13,10 +13,10 @@ Scroll-reveal and entrance-animation wrappers built on `motion/react`, using the
 
 ## Invariants
 
-- `as` is one of `'div' | 'section' | 'ul' | 'ol' | 'li' | 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'article'`. `[reveal.tsx:Tag]`
-- With `immediate`, the wrapper uses `{ animate: 'visible' }`. Otherwise it uses `{ whileInView: 'visible', viewport: inView }`. `[reveal.tsx:trigger]`
+- `as` is one of `'div' | 'section' | 'ul' | 'ol' | 'li' | 'dl' | 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'article'`. `[reveal.tsx:Tag]`
+- With `immediate`, the wrapper is a plain element with the CSS class `enter` (`Reveal`) or `enter-group` (`RevealGroup`) from `src/app/globals.css`, so it appears with the first paint and ignores `variants`; an immediate group staggers its direct children only. Otherwise it uses `{ whileInView: 'visible', viewport: inView }`. `[reveal.tsx:Reveal]` `[reveal.tsx:RevealGroup]` `[reveal.tsx:onScrollIn]`
 - `withDelay` returns `variants` unchanged when `delay` is falsy or there is no `visible` object. Otherwise it merges `delay` into `visible.transition`. `[reveal.tsx:withDelay]`
-- This file has no reduced-motion check of its own. `MotionProvider` (`<MotionConfig reducedMotion="user">`) in the parent directory is the component that applies the reduced-motion preference. `[reveal.tsx:Reveal]` `[../motion-provider.tsx:MotionProvider]`
+- This file has no reduced-motion check of its own. `MotionProvider` (`<MotionConfig reducedMotion="user">`) in the parent directory applies the preference to scroll-in entrances, and `globals.css` switches off the CSS ones. `[reveal.tsx:Reveal]` `[../motion-provider.tsx:MotionProvider]`
 
 ## Side Effects
 

@@ -18,12 +18,12 @@ Each child directory is one route segment. Content is file-backed. Posts and cas
 
 - `[layout.tsx:RootLayout]` - default export. Renders `<html>`, an inline theme script, a JSON-LD `personSchema`, a `<noscript>` style, a skip link to `#main-content`, and `ThemeProvider` > `MotionProvider` wrapping `ScrollProgress`, `Cursor`, `CommandPaletteHost posts={getPosts()}`, `KonamiMatrix`, `Navbar`, `{children}` and `Footer`.
 - `[layout.tsx:metadata]` - title template `%s | ${site.person}` with `defaultTitle`, `metadataBase: new URL(siteUrl)`, `alternates` (the `application/rss+xml` feed `/writing/rss.xml`, no canonical), `openGraph`, `twitter`, `icons` and `manifest: '/site.webmanifest'`.
-- `[layout.tsx:viewport]` - `themeColor` `#f9fafb` (light) and `#111827` (dark).
-- `[page.tsx:HomePage]` - default export. Renders `Hero`, `Highlights`, `SelectedWork caseStudies={caseStudySlugs()}`, `Manifesto`, `NowAndOss`, `TerminalSection` and `ClosingCta`.
+- `[layout.tsx:viewport]` - `themeColor` `#faf9fb` (light) and `#14101a` (dark).
+- `[page.tsx:HomePage]` - default export. Renders `Hero`, `Highlights`, `SelectedWork caseStudies={caseStudySlugs()}`, `TechBand`, `NowAndOss`, `TerminalSection` and `ClosingCta`.
 - `[page.tsx:metadata]` - `title: { absolute: defaultTitle }` and canonical `site.siteUrl`.
-- `[navbar.tsx:Navbar]` - default export, `'use client'`. A fixed header with desktop `primaryNav` links, `PaletteTrigger`, `ThemeToggle`, and a mobile disclosure menu (`aria-controls={menuId}`).
+- `[navbar.tsx:Navbar]` - default export, `'use client'`. A fixed header taking `hasPosts: boolean`, with desktop `primaryNav(hasPosts)` links, `PaletteTrigger`, `ThemeToggle`, and a mobile disclosure menu (`aria-controls={menuId}`).
 - `[footer.tsx:Footer]` - named export. Renders the brand, `footerNav`, social links from `site.socials`, `mailto:${site.email}`, the `site.booking` link and the copyright year.
-- `[not-found.tsx:NotFound]` - default export. A terminal-styled 404 page that links to `/`, `/portfolio`, `/writing` and `/contact` (`routes`).
+- `[not-found.tsx:NotFound]` - default export. A terminal-styled 404 page that links to `/`, `/portfolio`, `/about` and `/contact` (`routes`).
 - `[not-found.tsx:metadata]` - `title: '404 — command not found'`.
 - `[template.tsx:Template]` - default export. Wraps `children` in `PageTransition`.
 - `[robots.ts:robots]` - default export. Returns `rules: { userAgent: '*', allow: '/' }` and a `sitemap` URL of `${siteUrl}/sitemap.xml`.

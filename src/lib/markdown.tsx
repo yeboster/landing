@@ -410,7 +410,7 @@ function renderBlock(block: Block, key: React.Key, nested = false): ReactNode {
         <Tag
           key={key}
           id={block.id}
-          className={cn('group scroll-mt-24 font-semibold tracking-tight text-foreground', HEADING_STYLES[block.level])}
+          className={cn('group scroll-mt-4 font-semibold tracking-tight text-foreground', HEADING_STYLES[block.level])}
         >
           {inline(block.source)}
           <a

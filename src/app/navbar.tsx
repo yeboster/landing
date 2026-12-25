@@ -22,7 +22,8 @@ const TOP_ZONE = 80
 /** Ignore scroll jitter smaller than this before hiding or revealing. */
 const SCROLL_DELTA = 6
 
-export default function Navbar() {
+export default function Navbar({ hasPosts }: { hasPosts: boolean }) {
+  const links = primaryNav(hasPosts)
   const pathname = usePathname()
   const reduce = useReducedMotion()
   const menuId = useId()
@@ -132,7 +133,7 @@ export default function Navbar() {
           <div className="hidden items-center gap-2 md:flex">
             <nav aria-label="Primary">
               <ul className="flex items-center gap-0.5">
-                {primaryNav.map((link) => {
+                {links.map((link) => {
                   const active = isActivePath(pathname, link.href)
                   return (
                     <li key={link.href}>
@@ -148,7 +149,7 @@ export default function Navbar() {
                           <motion.span
                             aria-hidden="true"
                             layoutId="navbar-active"
-                            className="absolute inset-0 -z-10 rounded-full bg-muted"
+                            className="absolute inset-0 -z-10 rounded-full bg-foreground/[0.07]"
                             transition={{ duration: 0.35, ease }}
                           />
                         )}
@@ -164,7 +165,7 @@ export default function Navbar() {
             <ThemeToggle />
           </div>
 
-          <div className="flex items-center gap-1 md:hidden">
+          <div className="-mr-2.5 flex items-center md:hidden">
             <PaletteTrigger variant="icon" />
             <ThemeToggle />
             <button
@@ -174,7 +175,7 @@ export default function Navbar() {
               aria-expanded={open}
               aria-controls={menuId}
               aria-label={open ? 'Close menu' : 'Open menu'}
-              className="inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors duration-200 hover:bg-muted"
+              className="inline-flex size-11 items-center justify-center rounded-full text-foreground transition-colors duration-200 hover:bg-muted"
             >
               {open ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
             </button>
@@ -194,7 +195,7 @@ export default function Navbar() {
               transition={{ duration: 0.22, ease }}
             >
               <ul className="container flex flex-col gap-1 py-4">
-                {primaryNav.map((link, i) => {
+                {links.map((link, i) => {
                   const active = isActivePath(pathname, link.href)
                   return (
                     <motion.li
