@@ -2,7 +2,7 @@
 
 ## Overview
 
-The site's React components. This directory holds 27 shared files (plus tests): the global providers (theme, motion), the command palette and its store, the interactive and animated effects (cursor, aurora, dot grid, tilt, scramble, split, rotating and scroll-reveal text), the terminal card, GitHub stats, and the Konami-code Matrix easter egg. Page-specific sections live in the subdirectories below. Every export is named. Most files here are client components (`'use client'`); the exceptions are `availability-badge.tsx` and the plain helpers `copy-text.ts`, `scroll-lock.ts` and `timeout-signal.ts`.
+The site's React components. This directory holds 28 shared files (plus tests): the global providers (theme, motion), the command palette and its store, the interactive and animated effects (cursor, aurora, dot grid, tilt, scramble, split, rotating and scroll-reveal text), the terminal card, GitHub stats, and the Konami-code Matrix easter egg. Page-specific sections live in the subdirectories below. Every export is named. Most files here are client components (`'use client'`); the exceptions are `availability-badge.tsx` and the plain helpers `copy-text.ts`, `scroll-lock.ts` and `timeout-signal.ts`.
 
 ## Interface
 
@@ -33,7 +33,7 @@ The site's React components. This directory holds 27 shared files (plus tests): 
 - `ScrollProgress()`. `[scroll-progress.tsx:ScrollProgress]`
 - Text effects:
   - `SplitText({ text, stagger?, duration? = 0.45, by? = 'word', delay? = 0.05, gradient? = false, className? })` `[split-text.tsx:SplitText]`
-  - `RotatingText({ words, interval? = 2600, className? })` `[rotating-text.tsx:RotatingText]`
+  - `RotatingText({ words, className? })` `[rotating-text.tsx:RotatingText]`
   - `ScrambleText({ text, className? })` `[scramble-text.tsx:ScrambleText]`
   - `ScrollRevealText({ text, className? })` `[scroll-reveal-text.tsx:ScrollRevealText]`
 - `TechMarquee({ className? })`. `[tech-marquee.tsx:TechMarquee]`
@@ -69,7 +69,7 @@ The site's React components. This directory holds 27 shared files (plus tests): 
 - Fine-pointer gating: `Aurora`, `Cursor`, `TiltCard` and `ScrambleText` require `matchMedia('(hover: hover) and (pointer: fine)')`. `[aurora.tsx:Aurora]` `[cursor.tsx:Cursor]` `[tilt-card.tsx:TiltCard]` `[scramble-text.tsx:ScrambleText]`
 - `Aurora` listens on its parent element (`ref.current?.parentElement`), not on itself. `[aurora.tsx:Aurora]`
 - `DotGrid` is `pointer-events-none`; its parent must forward coordinates through `setPointer` (`home/hero-stage.tsx` does this). `[dot-grid.tsx:DotGrid]`
-- `RotatingText` uses each word as a React key. It goes through the words once and stops on the first. `[rotating-text.tsx:RotatingText]`
+- `RotatingText` uses each word as a React key. It goes through the words once and stops on the first; the pace is set so that all movement fits in `MOTION_MS = 4800`, under the 5 s after which WCAG 2.2.2 asks for a pause control. `[rotating-text.tsx:RotatingText]`
 - `SplitText` caps the total stagger at `MAX_SPREAD = 0.4` s. `[split-text.tsx:MAX_SPREAD]`
 - `TerminalCard`:
   - keeps at most `MAX_HISTORY = 100` lines `[terminal-card.tsx:MAX_HISTORY]`

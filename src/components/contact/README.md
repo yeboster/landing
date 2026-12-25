@@ -24,6 +24,7 @@ Components for the contact page: the hero, a client-side enquiry form that posts
 - A send counts as successful only when `response.ok` and `String(result?.success) === 'true'`. The code comments that FormSubmit reports most rejections as HTTP 200 with `success: "false"`. `[contact-form.tsx:ContactForm]`
 - A send is aborted after `SEND_TIMEOUT_MS = 20_000`. Failures show our own wording, never the browser's error text, and the form stays mounted with what was typed. Leaving the page does not abort the send. `[contact-form.tsx:SEND_TIMEOUT_MS]` `[contact-form.tsx:ContactForm]`
 - `Status` is `'idle' | 'loading' | 'success' | 'error'`. Inputs are disabled while the status is `'loading'`. `[contact-form.tsx:Status]`
+- The submit button is also disabled until hydration (`useHydrated`), so the browser never submits the form itself. Without JavaScript a `<noscript>` note points to email. `[contact-form.tsx:ContactForm]`
 - `ContactAside` renders the booking block only when `site.booking` is truthy. `[contact-aside.tsx:ContactAside]`
 - The "copied" state resets after 2000 ms. `[copy-email.tsx:CopyEmail]`
 

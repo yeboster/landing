@@ -6,6 +6,7 @@ import { AlertCircle, Check, ChevronDown, Loader2, Send } from 'lucide-react'
 
 import { timeoutSignal } from '@/components/timeout-signal'
 import { Button } from '@/components/ui/button'
+import { useHydrated } from '@/components/use-hydrated'
 import { site } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
@@ -113,6 +114,7 @@ export function ContactForm() {
   const [serverError, setServerError] = useState('')
   const [errors, setErrors] = useState<Errors>({})
   const [messageLength, setMessageLength] = useState(0)
+  const hydrated = useHydrated()
   const submitId = ids.submit
   const successRef = useRef<HTMLDivElement>(null)
 
@@ -355,8 +357,14 @@ export function ContactForm() {
             </div>
           ) : null}
 
+          <noscript className="block">
+            <p className="text-sm text-muted-foreground">This form needs JavaScript. Please email me instead.</p>
+          </noscript>
+
           <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
-            <Button id={ids.submit} type="submit" size="lg" disabled={loading} className="w-full sm:w-auto">
+            {/* Until submit() is attached, the browser would send the form itself: a GET that loses the
+                message and puts it in the URL. A disabled submit button also blocks the Enter key. */}
+            <Button id={ids.submit} type="submit" size="lg" disabled={loading || !hydrated} className="w-full sm:w-auto">
               {loading ? <Loader2 aria-hidden className="animate-spin" /> : <Send aria-hidden />}
               {loading ? 'Sending…' : 'Send message'}
             </Button>
