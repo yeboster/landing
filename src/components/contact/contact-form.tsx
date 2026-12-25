@@ -1,8 +1,10 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { AlertCircle, Check, ChevronDown, Loader2, Send } from 'lucide-react'
 
+import { timeoutSignal } from '@/components/timeout-signal'
 import { Button } from '@/components/ui/button'
 import { site } from '@/lib/site'
 import { cn } from '@/lib/utils'
@@ -10,6 +12,8 @@ import { cn } from '@/lib/utils'
 const TIMELINES = ['Just exploring', 'This quarter', 'This month', 'ASAP'] as const
 
 const MAX = { name: 100, email: 200, company: 150, message: 5000 } as const
+/** Long enough for a slow phone connection, short enough that a hung request ends. */
+const SEND_TIMEOUT_MS = 20_000
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 type Required = 'name' | 'email' | 'message'
@@ -102,19 +106,31 @@ export function ContactForm() {
     timeline: `${uid}-timeline`,
     message: `${uid}-message`,
     hint: `${uid}-message-hint`,
+    submit: `${uid}-submit`,
   }
 
   const [status, setStatus] = useState<Status>('idle')
   const [serverError, setServerError] = useState('')
   const [errors, setErrors] = useState<Errors>({})
   const [messageLength, setMessageLength] = useState(0)
+  const submitId = ids.submit
   const successRef = useRef<HTMLDivElement>(null)
 
   // Move focus to the confirmation so keyboard and screen-reader users land on it
   // instead of on a submit button that no longer exists.
   useEffect(() => {
     if (status === 'success') successRef.current?.focus()
-  }, [status])
+    // Disabling the button while sending dropped its focus: hand it back, so a
+    // retry is one key press away. Leave focus alone if it has moved elsewhere.
+    if (status === 'error' && document.activeElement === document.body) {
+      document.getElementById(submitId)?.focus()
+    }
+  }, [status, submitId])
+
+  function writeAnother() {
+    flushSync(() => setStatus('idle'))
+    document.getElementById(ids.name)?.focus()
+  }
 
   const describedBy = (field: Required, extra?: string) =>
     [errors[field] ? `${ids[field]}-error` : null, extra].filter(Boolean).join(' ') || undefined
@@ -160,9 +176,11 @@ export function ContactForm() {
 
     setStatus('loading')
     setServerError('')
+    const signal = timeoutSignal(SEND_TIMEOUT_MS)
     try {
       const response = await fetch(`https://formsubmit.co/ajax/${site.email}`, {
         method: 'POST',
+        signal,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           ...fields,
@@ -174,12 +192,15 @@ export function ContactForm() {
       // so the status code alone would show lost messages as sent.
       const result = await response.json().catch(() => null)
       if (!response.ok || String(result?.success) !== 'true') {
-        throw new Error('The message could not be sent.')
+        throw new Error('FormSubmit rejected the message')
       }
       setStatus('success')
       setMessageLength(0)
-    } catch (err) {
-      setServerError(err instanceof Error && err.message ? err.message : 'Something went wrong.')
+    } catch {
+      // Own wording: the browser's ("Failed to fetch", "Load failed") means nothing to a visitor.
+      setServerError(
+        signal.aborted ? 'This is taking too long, so your message may not have arrived.' : 'The message could not be sent.',
+      )
       setStatus('error')
     }
   }
@@ -206,7 +227,7 @@ export function ContactForm() {
             <h3 className="text-lg font-semibold tracking-tight">Message sent</h3>
             <p className="mt-1 text-muted-foreground">Thanks. I&apos;ll reply within {site.responseTime}.</p>
           </div>
-          <Button type="button" variant="secondary" size="sm" onClick={() => setStatus('idle')}>
+          <Button type="button" variant="secondary" size="sm" onClick={writeAnother}>
             Send another message
           </Button>
         </div>
@@ -335,7 +356,7 @@ export function ContactForm() {
           ) : null}
 
           <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
-            <Button type="submit" size="lg" disabled={loading} className="w-full sm:w-auto">
+            <Button id={ids.submit} type="submit" size="lg" disabled={loading} className="w-full sm:w-auto">
               {loading ? <Loader2 aria-hidden className="animate-spin" /> : <Send aria-hidden />}
               {loading ? 'Sending…' : 'Send message'}
             </Button>

@@ -5,17 +5,19 @@
 /*
  * Design tokens, as RGB channels so Tailwind can apply opacity (`bg-brand/10`).
  * Neutrals follow Tailwind's gray scale the site was tuned on, so the WCAG AA
- * contrast pass (gray-500 muted text on light, gray-400 on dark) still holds.
+ * contrast pass still holds. Muted text on light is a touch darker than gray-500,
+ * which misses AA (4.39:1) on the gray-100 `subtle` and `muted` surfaces.
  * Brand hue comes from the logo: #9f4f9d.
  */
 @layer base {
   :root {
+    color-scheme: light;
     --background: 249 250 251; /* gray-50 */
     --foreground: 17 24 39; /* gray-900 */
     --subtle: 243 244 246; /* gray-100: alternate section background */
     --card: 255 255 255;
     --muted: 243 244 246; /* gray-100: chips, hovers */
-    --muted-foreground: 107 114 128; /* gray-500 */
+    --muted-foreground: 104 111 125; /* 4.59:1 on gray-100 */
     --border: 229 231 235; /* gray-200 */
 
     --brand: 159 79 157; /* #9f4f9d */
@@ -28,6 +30,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: 17 24 39; /* gray-900 */
     --foreground: 243 244 246; /* gray-100 */
     --subtle: 24 32 47; /* gray-800 at 50% over gray-900 */
@@ -39,6 +42,9 @@
     --brand-strong: 192 111 190; /* #c06fbe */
     --brand-ink: 203 133 201; /* #cb85c9, AA on gray-900 */
     --brand-soft: 52 33 58;
+
+    /* The logo hue is under 3:1 on dark cards, too faint for a focus ring. */
+    --accent: rgb(var(--brand-ink));
   }
 
   html {
@@ -127,7 +133,8 @@
   animation: marquee 84s linear infinite;
 }
 
-.marquee:hover .marquee-track {
+.marquee:hover .marquee-track,
+.marquee[data-paused] .marquee-track {
   animation-play-state: paused;
 }
 
@@ -162,6 +169,21 @@
   80% { transform: translate(4%, -2%); }
   90% { transform: translate(-2%, 4%); }
   100% { transform: translate(0, 0); }
+}
+
+/* Touch devices: keep the grain but not its jitter, which would keep a
+   full-screen layer compositing for as long as the page is open. */
+@media (pointer: coarse) {
+  .grain {
+    animation: none;
+  }
+
+  /* iOS Safari zooms the whole page when a focused field is under 16px. */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

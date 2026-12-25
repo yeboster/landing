@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
+import { motion, useMotionValue, useSpring } from 'motion/react'
 
+import { useReducedMotion } from '@/components/use-reduced-motion'
 import { cn } from '@/lib/utils'
 
 interface AuroraProps {

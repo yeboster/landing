@@ -2,7 +2,8 @@
 
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'motion/react'
+
+import { useReducedMotion } from '@/components/use-reduced-motion'
 
 const MatrixRain = dynamic(() => import('./matrix-rain').then((m) => m.MatrixRain), { ssr: false })
 

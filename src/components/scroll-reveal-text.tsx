@@ -1,7 +1,9 @@
 'use client'
 
 import { useRef } from 'react'
-import { motion, useScroll, useTransform, useReducedMotion, type MotionValue } from 'motion/react'
+import { motion, useScroll, useTransform, type MotionValue } from 'motion/react'
+
+import { useReducedMotion } from '@/components/use-reduced-motion'
 
 interface ScrollRevealTextProps {
   text: string

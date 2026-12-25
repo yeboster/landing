@@ -1,7 +1,9 @@
 'use client'
 
 import * as React from 'react'
-import { motion, useReducedMotion, useScroll } from 'motion/react'
+import { motion, useScroll } from 'motion/react'
+
+import { useReducedMotion } from '@/components/use-reduced-motion'
 
 /**
  * The vertical line behind the career timeline. A brand-coloured overlay

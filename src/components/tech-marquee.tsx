@@ -1,3 +1,8 @@
+'use client'
+
+import { useState } from 'react'
+import { Pause, Play } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 
 const technologies = ['TypeScript', 'React', 'Next.js', 'Ruby', 'Rust', 'Kubernetes', 'Docker', 'AWS']
@@ -35,7 +40,8 @@ function Track({ duplicate = false }: { duplicate?: boolean }) {
     >
       {Array.from({ length: REPEATS_PER_COPY }).flatMap((_, pass) =>
         technologies.map((technology) => (
-          <li key={`${pass}-${technology}`} className="font-mono text-sm text-muted-foreground">
+          // Only the first pass is content; the repeats just fill the width.
+          <li key={`${pass}-${technology}`} aria-hidden={pass > 0 || undefined} className="font-mono text-sm text-muted-foreground">
             <span className="mr-8 text-brand" aria-hidden="true">
               ✦
             </span>
@@ -47,19 +53,34 @@ function Track({ duplicate = false }: { duplicate?: boolean }) {
   )
 }
 
-/** Looping strip of the stack. Edges fade out so it sits inside a container. */
+/**
+ * Looping strip of the stack. Edges fade out so it sits inside a container.
+ * The button is there because it never stops by itself (WCAG 2.2.2) and
+ * hovering to pause is no use to keyboard and touch visitors.
+ */
 export function TechMarquee({ className }: { className?: string }) {
+  const [paused, setPaused] = useState(false)
+  const Icon = paused ? Play : Pause
+
   return (
-    <div
-      className={cn(
-        'marquee overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]',
-        className,
-      )}
-    >
-      <div className="marquee-track flex w-max">
-        <Track />
-        <Track duplicate />
+    <div className={cn('relative', className)}>
+      <div
+        data-paused={paused || undefined}
+        className="marquee overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
+      >
+        <div className="marquee-track flex w-max">
+          <Track />
+          <Track duplicate />
+        </div>
       </div>
+      <button
+        type="button"
+        onClick={() => setPaused((p) => !p)}
+        aria-label={paused ? 'Resume the scrolling list' : 'Pause the scrolling list'}
+        className="absolute right-0 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground motion-reduce:hidden"
+      >
+        <Icon aria-hidden="true" className="size-3.5" />
+      </button>
     </div>
   )
 }

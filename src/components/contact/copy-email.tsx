@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 
+import { copyText } from '@/components/copy-text'
 import { buttonClasses } from '@/components/ui/button'
 import { site } from '@/lib/site'
 
@@ -13,18 +14,15 @@ export function CopyEmail() {
 
   useEffect(() => () => clearTimeout(timeout.current), [])
 
-  function copy() {
-    navigator.clipboard
-      .writeText(site.email)
-      .then(() => {
-        setCopied(true)
-        clearTimeout(timeout.current)
-        timeout.current = setTimeout(() => setCopied(false), 2000)
-      })
-      // No clipboard access (insecure context, denied permission): fall back to the mail client.
-      .catch(() => {
-        window.location.href = `mailto:${site.email}`
-      })
+  async function copy() {
+    if (!(await copyText(site.email))) {
+      // No clipboard access (missing API, denied permission): fall back to the mail client.
+      window.location.href = `mailto:${site.email}`
+      return
+    }
+    setCopied(true)
+    clearTimeout(timeout.current)
+    timeout.current = setTimeout(() => setCopied(false), 2000)
   }
 
   return (

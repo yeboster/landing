@@ -3,14 +3,16 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { Menu, X } from 'lucide-react'
 
 import { isActivePath, primaryNav } from '@/components/chrome/nav-config'
 import { PaletteTrigger } from '@/components/chrome/palette-trigger'
 import { ScrambleText } from '@/components/scramble-text'
+import { lockScroll } from '@/components/scroll-lock'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Logo } from '@/components/ui/logo'
+import { useReducedMotion } from '@/components/use-reduced-motion'
 import { ease } from '@/lib/motion'
 import { site } from '@/lib/site'
 import { cn } from '@/lib/utils'
@@ -61,8 +63,7 @@ export default function Navbar() {
   // Escape (returning focus to the toggle) and when the viewport grows past md.
   useEffect(() => {
     if (!open) return
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const unlock = lockScroll()
     firstLinkRef.current?.focus()
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -76,7 +77,7 @@ export default function Navbar() {
     window.addEventListener('keydown', onKeyDown)
     desktop.addEventListener('change', onResize)
     return () => {
-      document.body.style.overflow = previousOverflow
+      unlock()
       window.removeEventListener('keydown', onKeyDown)
       desktop.removeEventListener('change', onResize)
     }
@@ -185,7 +186,8 @@ export default function Navbar() {
             <motion.nav
               id={menuId}
               aria-label="Mobile"
-              className="absolute inset-x-0 top-full border-b border-border bg-background shadow-lift md:hidden"
+              // Scrolls itself when zoom or a short screen leaves no room: the page behind is locked.
+              className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-background shadow-lift md:hidden"
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}

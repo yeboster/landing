@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { animate, useInView, useReducedMotion } from 'motion/react'
+import { animate, useInView } from 'motion/react'
 import { ArrowUpRight, FolderGit2, Star, Users } from 'lucide-react'
 
+import { timeoutSignal } from '@/components/timeout-signal'
+import { useReducedMotion } from '@/components/use-reduced-motion'
 import { site } from '@/lib/site'
 
 type Stats = { public_repos: number; followers: number; stars: number }
@@ -32,7 +34,7 @@ export function GithubStats() {
       try {
         // Aggregated + hourly-cached server-side; the client never downloads
         // the full repo list just to sum stars.
-        const res = await fetch('/api/github-stats')
+        const res = await fetch('/api/github-stats', { signal: timeoutSignal(10_000) })
         if (!res.ok) throw new Error(`github-stats ${res.status}`)
         const stats = (await res.json()) as Stats
         if (active) setState({ status: 'ready', stats })

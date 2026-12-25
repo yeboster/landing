@@ -1,7 +1,8 @@
 'use client'
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
-import { useReducedMotion } from 'motion/react'
+
+import { useReducedMotion } from '@/components/use-reduced-motion'
 
 export interface DotGridHandle {
   setPointer: (x: number | null, y: number | null) => void
@@ -87,7 +88,9 @@ export const DotGrid = forwardRef<DotGridHandle>(function DotGrid(_props, ref) {
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
       sizeRef.current = { width: rect.width, height: rect.height }
       intensitiesRef.current = new Float32Array(gridDimensions(rect.width, rect.height).total)
-      if (reduce) drawStatic()
+      // Resizing a canvas wipes it, and no pointer may ever come to redraw it.
+      drawStatic()
+      wakeRef.current?.()
     }
 
     resize()
@@ -104,7 +107,7 @@ export const DotGrid = forwardRef<DotGridHandle>(function DotGrid(_props, ref) {
       const intensities = intensitiesRef.current
       const pointer = pointerRef.current
       const isDark = document.documentElement.classList.contains('dark')
-      let anyActive = false
+      let changed = false
 
       ctx!.clearRect(0, 0, width, height)
 
@@ -118,7 +121,8 @@ export const DotGrid = forwardRef<DotGridHandle>(function DotGrid(_props, ref) {
       const radiusSquared = RADIUS * RADIUS
       for (let py = 0; py <= height; py += SPACING) {
         for (let px = 0; px <= width; px += SPACING, idx++) {
-          let intensity = intensities[idx] ?? 0
+          const previous = intensities[idx] ?? 0
+          let intensity = previous
           if (pointer) {
             const dx = px - pointer.x
             const dy = py - pointer.y
@@ -130,9 +134,9 @@ export const DotGrid = forwardRef<DotGridHandle>(function DotGrid(_props, ref) {
           intensity *= DECAY
           if (intensity < 0.01) intensity = 0
           intensities[idx] = intensity
+          if (Math.abs(intensity - previous) > 0.0005) changed = true
 
           if (intensity > 0) {
-            anyActive = true
             lit.push(px, py, intensity)
           } else {
             ctx!.moveTo(px + 1, py)
@@ -150,7 +154,9 @@ export const DotGrid = forwardRef<DotGridHandle>(function DotGrid(_props, ref) {
         ctx!.fill()
       }
 
-      if (pointer || anyActive) {
+      // Under a resting pointer the glow settles within a few frames; stop
+      // there instead of redrawing the same picture until the pointer leaves.
+      if (changed) {
         rafRef.current = requestAnimationFrame(loop)
       }
     }

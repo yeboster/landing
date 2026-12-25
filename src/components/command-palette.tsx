@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import {
   ArrowRight,
   Briefcase,
@@ -21,14 +21,18 @@ import {
   Sun,
   Twitter,
   User,
+  X,
   Zap,
 } from 'lucide-react'
 
+import { useReducedMotion } from '@/components/use-reduced-motion'
 import type { PostMeta } from '@/lib/post'
 import { ease } from '@/lib/motion'
 import { site } from '@/lib/site'
 import { cn } from '@/lib/utils'
 import { closeCommandPalette, usePaletteOpen } from './command-palette-store'
+import { copyText } from './copy-text'
+import { lockScroll } from './scroll-lock'
 import { useTheme } from './theme-provider'
 
 type Group = 'Pages' | 'Writing' | 'Actions' | 'Elsewhere'
@@ -65,16 +69,20 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [copied, setCopied] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const copiedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const uid = useId()
   const listId = `${uid}-list`
   const optionId = (id: string) => `${uid}-${id}`
 
-  const close = useCallback(() => {
-    closeCommandPalette()
+  // Start fresh next time, however it was closed (⌘K closes it from the host).
+  useEffect(() => {
+    if (open) return
     setQuery('')
     setActiveIndex(0)
     setCopied(false)
-  }, [])
+  }, [open])
+
+  useEffect(() => () => clearTimeout(copiedTimer.current), [])
 
   const actions = useMemo<Action[]>(() => {
     const go = (href: string) => () => router.push(href)
@@ -109,11 +117,15 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
         keywords: `email copy contact address ${site.email}`,
         icon: copied ? Check : Copy,
         keepOpen: true,
-        perform: () => {
-          navigator.clipboard.writeText(site.email).then(() => {
-            setCopied(true)
-            setTimeout(() => setCopied(false), 2000)
-          })
+        perform: async () => {
+          if (!(await copyText(site.email))) {
+            // No clipboard access: hand the address to the mail client instead.
+            window.location.href = `mailto:${site.email}`
+            return
+          }
+          setCopied(true)
+          clearTimeout(copiedTimer.current)
+          copiedTimer.current = setTimeout(() => setCopied(false), 2000)
         },
       },
       { id: 'book', group: 'Actions', title: 'Book a call', keywords: 'book call meeting calendar cal.com schedule', icon: CalendarDays, external: true, perform: () => openExternal(site.booking) },
@@ -151,9 +163,9 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
   const runAction = useCallback(
     (action: Action) => {
       action.perform()
-      if (!action.keepOpen) close()
+      if (!action.keepOpen) closeCommandPalette()
     },
-    [close]
+    []
   )
 
   useEffect(() => {
@@ -161,7 +173,7 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         e.preventDefault()
-        close()
+        closeCommandPalette()
       } else if (e.key === 'Tab') {
         // The input is the dialog's only tab stop: keep focus inside.
         e.preventDefault()
@@ -179,17 +191,14 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [open, filtered, active, close, runAction])
+  }, [open, filtered, active, runAction])
 
   // Focus the input and lock page scroll while open.
   useEffect(() => {
     if (!open) return
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const unlock = lockScroll()
     inputRef.current?.focus()
-    return () => {
-      document.body.style.overflow = previousOverflow
-    }
+    return unlock
   }, [open])
 
   const transition = { duration: reduce ? 0 : 0.18, ease }
@@ -203,7 +212,7 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={transition}
-          onClick={close}
+          onClick={closeCommandPalette}
           data-print="hide"
         >
           <motion.div
@@ -234,9 +243,19 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
                 spellCheck={false}
                 className="h-14 w-full bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
               />
-              <kbd className="hidden shrink-0 rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline">
-                esc
-              </kbd>
+              {/* The only way out for a touch screen reader, which cannot reach the backdrop. */}
+              <button
+                type="button"
+                tabIndex={-1}
+                onClick={closeCommandPalette}
+                aria-label="Close search"
+                className="-mr-1.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <X aria-hidden="true" className="size-4 sm:hidden" />
+                <kbd aria-hidden="true" className="hidden rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+                  esc
+                </kbd>
+              </button>
             </div>
 
             <div id={listId} role="listbox" aria-label="Results" className="max-h-[min(22rem,60vh)] overflow-y-auto overscroll-contain p-2">
@@ -301,7 +320,7 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
               <span className="ml-auto hidden sm:inline">{site.name}</span>
             </div>
             <p className="sr-only" role="status" aria-live="polite">
-              {copied ? 'Email address copied to the clipboard' : ''}
+              {copied ? 'Email address copied to the clipboard' : filtered.length === 0 ? 'No results' : ''}
             </p>
           </motion.div>
         </motion.div>

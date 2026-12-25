@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 
+import { useReducedMotion } from '@/components/use-reduced-motion'
 import { fadeUp, inView } from '@/lib/motion'
 import { site } from '@/lib/site'
 
@@ -149,7 +150,7 @@ export function TerminalCard() {
         break
       case 'open': {
         const target = rest[0]
-        const path = target ? ROUTES[target] : undefined
+        const path = target && Object.prototype.hasOwnProperty.call(ROUTES, target) ? ROUTES[target] : undefined
         if (path) {
           pushLine({ type: 'out', text: `→ navigating to ${path}` })
           router.push(path)
@@ -202,7 +203,11 @@ export function TerminalCard() {
       viewport={inView}
       variants={fadeUp}
       onViewportEnter={runBoot}
-      onClick={() => inputRef.current?.focus()}
+      onClick={() => {
+        // Focusing the prompt would clear text the visitor just selected to copy.
+        if (window.getSelection()?.toString()) return
+        inputRef.current?.focus()
+      }}
       className="overflow-hidden rounded-3xl border border-border bg-card font-mono text-sm text-foreground shadow-soft transition-shadow duration-300 focus-within:shadow-glow"
     >
       <div className="flex items-center gap-2 border-b border-border bg-subtle px-4 py-3">
@@ -211,22 +216,25 @@ export function TerminalCard() {
         <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground/15" />
         <span className="ml-3 text-xs text-muted-foreground">marco@bon.so ~ zsh</span>
       </div>
-      <div ref={scrollRef} className="h-80 space-y-1 overflow-y-auto px-5 py-4 leading-relaxed">
-        {lines.map((line, i) => (
-          <div
-            key={i}
-            className={line.type === 'cmd' ? 'flex gap-2 text-foreground' : 'whitespace-pre-wrap break-words text-muted-foreground'}
-          >
-            {line.type === 'cmd' && (
-              <span aria-hidden="true" className="text-brand-ink">
-                ❯
-              </span>
-            )}
-            <span>{line.text}</span>
-          </div>
-        ))}
+      <div ref={scrollRef} className="h-80 overflow-y-auto px-5 py-4 leading-relaxed">
+        {/* Announces command output. Off while the intro types itself out, letter by letter. */}
+        <div role="log" aria-live={ready ? 'polite' : 'off'} aria-label="Terminal output" className="space-y-1">
+          {lines.map((line, i) => (
+            <div
+              key={i}
+              className={line.type === 'cmd' ? 'flex gap-2 text-foreground' : 'whitespace-pre-wrap break-words text-muted-foreground'}
+            >
+              {line.type === 'cmd' && (
+                <span aria-hidden="true" className="text-brand-ink">
+                  ❯
+                </span>
+              )}
+              <span>{line.text}</span>
+            </div>
+          ))}
+        </div>
         {ready && (
-          <div className="flex items-center gap-2">
+          <div className="mt-1 flex items-center gap-2">
             <span aria-hidden="true" className="text-brand-ink">
               ❯
             </span>

@@ -34,7 +34,8 @@ export function openCommandPalette() {
 
 export function closeCommandPalette() {
   emitChange(false)
-  lastActiveElement?.focus?.()
+  // The element may have scrolled away since; restoring focus must not move the page.
+  lastActiveElement?.focus?.({ preventScroll: true })
 }
 
 export function subscribeToPalette(listener: Listener) {

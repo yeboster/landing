@@ -1,8 +1,8 @@
 'use client'
 
 import { Moon, Sun } from 'lucide-react'
-import { useReducedMotion } from 'motion/react'
 
+import { useReducedMotion } from '@/components/use-reduced-motion'
 import { cn } from '@/lib/utils'
 import { useTheme } from './theme-provider'
 

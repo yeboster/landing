@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'motion/react'
+
+import { useReducedMotion } from '@/components/use-reduced-motion'
 
 const AUTO_DISMISS_MS = 12000
 const FRAME_INTERVAL_MS = 1000 / 24

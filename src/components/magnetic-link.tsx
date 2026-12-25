@@ -2,9 +2,10 @@
 
 import Link from 'next/link'
 import { useRef } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
+import { motion, useMotionValue, useSpring } from 'motion/react'
 
 import { buttonClasses, type ButtonStyleProps } from '@/components/ui/button'
+import { useReducedMotion } from '@/components/use-reduced-motion'
 
 /** Furthest the button drifts toward the cursor, in px per axis. */
 const PULL = 10

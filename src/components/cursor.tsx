@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
+import { motion, useMotionValue, useSpring } from 'motion/react'
+
+import { useReducedMotion } from '@/components/use-reduced-motion'
 
 const HOVER_TARGET_SELECTOR = 'a, button, [role="button"], [role="option"], input, textarea, select, label, summary, [data-cursor]'
 

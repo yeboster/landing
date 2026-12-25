@@ -1,7 +1,8 @@
 'use client'
 
-import { motion, useReducedMotion, type Variants } from 'motion/react'
+import { motion, type Variants } from 'motion/react'
 
+import { useReducedMotion } from '@/components/use-reduced-motion'
 import { ease } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 

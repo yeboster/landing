@@ -1,13 +1,15 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 
+import { useReducedMotion } from '@/components/use-reduced-motion'
 import { duration, ease } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 /**
- * Cycles through `words` in place.
+ * Cycles through `words` in place, once, and comes to rest on the first: text
+ * that changes forever with no way to stop it is hard to read past.
  *
  * Every word is laid out invisibly in the same grid cell, so the box is always
  * as wide as the longest word and the surrounding line never shifts. Solid
@@ -19,8 +21,13 @@ export function RotatingText({ words, interval = 2600, className }: { words: str
   const reduce = useReducedMotion()
 
   useEffect(() => {
-    if (reduce) return
-    const id = setInterval(() => setIndex((i) => (i + 1) % words.length), interval)
+    if (reduce || words.length < 2) return
+    let step = 0
+    const id = setInterval(() => {
+      step++
+      setIndex(step % words.length)
+      if (step >= words.length) clearInterval(id)
+    }, interval)
     return () => clearInterval(id)
   }, [words.length, interval, reduce])
 
