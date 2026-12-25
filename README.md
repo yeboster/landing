@@ -29,9 +29,15 @@ sends messages from the browser straight to FormSubmit.
   Fonts read `--font-sans`, `--font-serif` and `--font-mono`.
 - `postcss.config.js`: plugins `tailwindcss` and `autoprefixer`.
 - `tsconfig.json`: `strict: true`, path alias `@/*` → `./src/*`.
+- `eslint.config.mjs`: flat config that loads `next/core-web-vitals` through `FlatCompat`
+  and ignores `.next`, `node_modules` and `next-env.d.ts`.
+- `vitest.config.mts`: Vitest 4 in the `node` environment, running `src/**/*.test.{ts,tsx}`
+  with the `@` alias.
+- `.github/workflows/ci.yml`: on pull requests and pushes to `main`, installs with
+  `--frozen-lockfile` on Node 24, then runs lint, typecheck, test and build.
 - `pnpm-workspace.yaml`: `allowBuilds` for `sharp` and `unrs-resolver` must be real
   booleans. Its comment says placeholder text there made `pnpm install --frozen-lockfile`
-  fail.
+  fail. `overrides` lifts the `postcss` that Next pins to a patched version.
 
 ## Subdirectories & System Boundaries
 
@@ -48,12 +54,14 @@ sends messages from the browser straight to FormSubmit.
   `src/lib/site.ts`. Pages, content and the contact form read them from there.
 - Only `*.md` files not starting with `_` are loaded from `src/content/writing` and
   `src/content/projects`. Frontmatter needs a string `title` and a `Date.parse`-able
-  string `date`, otherwise the loader throws. `draft: true` files are included only when
+  string `date`, and `draft`, when present, must be exactly `true` or `false`; otherwise
+  the loader throws. `draft: true` files are included only when
   `NODE_ENV === 'development'`, and `sitemap` and the RSS feed exclude drafts.
 - The root layout's `metadata.alternates` carries the RSS feed. A route that sets its own
   `alternates` replaces it and must pass `types: feedAlternates` (from `src/lib/site.ts`)
-  again. Every route that sets `alternates` does this: the layout, `/`, `/contact`,
-  `/portfolio`, `/portfolio/[slug]`, `/writing` and `/writing/[slug]`.
+  again. `/` does so itself; every other page goes through `pageMetadata` or
+  `articleMetadata` in `src/lib/metadata.ts`. The layout sets no canonical, so each page
+  must set its own.
 - Theme: the `dark` class on `<html>` is the source of truth. An inline script in
   `src/app/layout.tsx` sets it before hydration from `localStorage.theme` or
   `prefers-color-scheme`.
@@ -66,11 +74,11 @@ sends messages from the browser straight to FormSubmit.
 ## Global Side Effects
 
 - Build/render-time disk reads: `src/content/writing` and `src/content/projects`
-  (`src/lib/writing.ts`, `src/lib/projects.ts`), and `public/images/logo-light.svg`
+  (through `loadEntries` in `src/lib/content.ts`), and `public/images/logo-light.svg`
   (`src/lib/og.tsx`).
 - Outbound network calls from the server: `api.github.com` (`src/app/api/github-stats`,
-  `revalidate = 3600`), `api.open-meteo.com` (`src/app/api/paris-weather`,
-  `revalidate = 900`), and the Inter font files on `github.com` (`src/lib/og.tsx`).
+  cached for 3600 seconds), `api.open-meteo.com` (`src/app/api/paris-weather`,
+  cached for 900 seconds), and the Inter font files on `github.com` (`src/lib/og.tsx`).
 - Fonts: `src/app/layout.tsx` loads `Inter`, `Instrument_Serif` and `JetBrains_Mono`
   through `next/font/google`.
 - Outbound network calls from the browser: `POST https://formsubmit.co/ajax/<site.email>`
@@ -81,7 +89,7 @@ sends messages from the browser straight to FormSubmit.
 
 ## System Verification
 
-- Run: `pnpm verify` (`pnpm lint && pnpm build`)
+- Run: `pnpm verify` (`pnpm lint && pnpm typecheck && pnpm test && pnpm build`)
 
 ## Commands
 
@@ -96,12 +104,15 @@ pnpm install
 pnpm dev
 pnpm build
 pnpm start
-pnpm verify   # lint + production build, the gate before pushing
+pnpm lint        # ESLint
+pnpm typecheck   # tsc --noEmit
+pnpm test        # Vitest, once
+pnpm verify      # lint, typecheck, test and production build, the gate before pushing
 ```
 
 ## Deployment
 
-Deployed on Vercel. The `main` branch is connected for automatic production deployments; pull requests receive preview deployments.
+Deployed on Vercel. The `main` branch is connected for automatic production deployments; pull requests receive preview deployments. GitHub Actions runs the `pnpm verify` steps on both (`.github/workflows/ci.yml`).
 
 ## Structure
 

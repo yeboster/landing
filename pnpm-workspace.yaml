@@ -10,3 +10,8 @@
 allowBuilds:
   sharp: true
   unrs-resolver: true
+
+# Next 15 pins postcss 8.4.31, which has known advisories. Drop this once Next
+# ships a patched pin.
+overrides:
+  'next>postcss': ^8.5.35
