@@ -105,7 +105,7 @@ pnpm dev
 pnpm build
 pnpm start
 pnpm lint        # ESLint
-pnpm typecheck   # tsc --noEmit
+pnpm typecheck   # next typegen (writes the gitignored next-env.d.ts), then tsc --noEmit
 pnpm test        # Vitest, once
 pnpm verify      # lint, typecheck, test and production build, the gate before pushing
 ```
