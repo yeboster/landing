@@ -7,7 +7,7 @@ The `/writing` route segment. It renders the post index from `getPosts()` in `sr
 ## Interface
 
 - `[page.tsx:WritingPage]` - default export. Renders `WritingHero`, then `PostList posts={posts}` when `getPosts()` returns any posts, and `WritingEmptyState` otherwise.
-- `[page.tsx:metadata]` - sets `title: 'Writing'`, a `description`, and `alternates` (canonical `${siteUrl}/writing` plus the `application/rss+xml` feed `/writing/rss.xml`).
+- `[page.tsx:metadata]` - `pageMetadata` (`src/lib/metadata.ts`) with `path: '/writing'`, `title: 'Writing'` and a `description`.
 - `[opengraph-image.tsx:Image]` - default export. Returns `ogImage({ title: 'Writing', subtitle: 'Notes on Rails, Rust, Kubernetes, and the AI plumbing in between.' })`.
 - `[opengraph-image.tsx:alt]`, `[opengraph-image.tsx:size]`, `[opengraph-image.tsx:contentType]` - `alt` is `'Writing — notes from the build'`. `size` and `contentType` are re-exported from `@/lib/og`.
 - `[slug]`: [./[slug]/README.md](./[slug]/README.md) - the dynamic post page (`/writing/[slug]`), with JSON-LD `BlogPosting` and an Open Graph image.
@@ -15,7 +15,7 @@ The `/writing` route segment. It renders the post index from `getPosts()` in `sr
 
 ## Invariants
 
-- `[page.tsx:metadata]` - setting `alternates` replaces the root layout's `alternates`, so the RSS feed link is restated here (per the code comment).
+- `[page.tsx:metadata]` - goes through `pageMetadata`, which restates the canonical URL, the RSS feed link, `openGraph` and `twitter` that would otherwise be the root layout's.
 - `[page.tsx:WritingPage]` - when `posts.length` is `0`, `WritingEmptyState` is rendered instead of `PostList`.
 
 ## Side Effects

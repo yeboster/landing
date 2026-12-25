@@ -4,17 +4,14 @@ import { ContactAside } from '@/components/contact/contact-aside'
 import { ContactForm } from '@/components/contact/contact-form'
 import { ContactHero } from '@/components/contact/contact-hero'
 import { Reveal } from '@/components/motion/reveal'
-import { feedAlternates, site, siteUrl } from '@/lib/site'
+import { pageMetadata } from '@/lib/metadata'
+import { site } from '@/lib/site'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/contact',
   title: 'Contact',
   description: `Get in touch about Rails, AI and platform work. I reply within ${site.responseTime}.`,
-  // Setting `alternates` replaces the layout's, so the feed link is restated here.
-  alternates: {
-    canonical: `${siteUrl}/contact`,
-    types: feedAlternates,
-  },
-}
+})
 
 export default function ContactPage() {
   return (

@@ -2,17 +2,11 @@ import { Code2, Globe } from 'lucide-react'
 
 import { ButtonLink } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { formatDate } from '@/lib/post'
+import { formatDate, readingTime } from '@/lib/post'
 import { projectLinks, type Project } from '@/lib/projects-data'
 import type { CaseStudy } from '@/lib/projects'
 
 import { TagList } from './tag-list'
-
-/** Rounded estimate at an average reading pace; derived from the text, never stated by hand. */
-function readingMinutes(content: string) {
-  const words = content.split(/\s+/).filter(Boolean).length
-  return Math.max(1, Math.round(words / 230))
-}
 
 const linkIcons = { website: Globe, source: Code2 }
 
@@ -35,7 +29,7 @@ export function CaseStudyMeta({ study, project }: { study: CaseStudy; project?: 
         <Row term="Published">
           <time dateTime={study.date}>{formatDate(study.date)}</time>
         </Row>
-        <Row term="Reading time">{readingMinutes(study.content)} min</Row>
+        <Row term="Reading time">{readingTime(study.content)} min</Row>
         {project?.role && <Row term="Role">{project.role}</Row>}
         {study.tags.length > 0 && (
           <div className="col-span-2 lg:col-span-1">

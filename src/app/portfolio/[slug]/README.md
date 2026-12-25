@@ -7,8 +7,8 @@ The dynamic `/portfolio/[slug]` route segment. It renders one case study from a 
 ## Interface
 
 - `[page.tsx:generateStaticParams]` - returns `{ slug }` for each entry from `getCaseStudies()`.
-- `[page.tsx:generateMetadata]` - `async ({ params }) => Metadata`. Sets `title`, `description`, `alternates` (canonical `${siteUrl}/portfolio/${slug}` plus `types: feedAlternates`) and `openGraph` (`type: 'article'`, `publishedTime: study.date`, `tags: study.tags`).
-- `[page.tsx:CaseStudyPage]` - default export, `async`. Renders the case-study header, `CaseStudyMeta`, an optional `TableOfContents` and `TableOfContentsDisclosure`, `Markdown source={study.content}`, `CaseStudyNav` and `ContactCta`.
+- `[page.tsx:generateMetadata]` - `async ({ params }) => Metadata`. Returns `articleMetadata` (`src/lib/metadata.ts`) for `/portfolio/${slug}`: canonical, feed link, article `openGraph` and `twitter`.
+- `[page.tsx:CaseStudyPage]` - default export, `async`. Renders a `<script type="application/ld+json">` with `articleJsonLd('Article', …)`, the case-study header, `CaseStudyMeta`, an optional `TableOfContents` and `TableOfContentsDisclosure`, `Markdown source={study.content}`, `CaseStudyNav` and `ContactCta`.
 - `[opengraph-image.tsx:generateStaticParams]` - same slug list as the page, from `getCaseStudies()`.
 - `[opengraph-image.tsx:Image]` - default export, `async`. Calls `ogImage({ title: study?.title ?? 'Case study', subtitle: study?.description || undefined })`.
 - `[opengraph-image.tsx:alt]`, `[opengraph-image.tsx:size]`, `[opengraph-image.tsx:contentType]` - `alt` is `'Case study — bon.so'`. `size` and `contentType` are re-exported from `@/lib/og`.

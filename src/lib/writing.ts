@@ -1,7 +1,6 @@
-import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { parseFrontmatter } from './frontmatter'
+import { loadEntries } from './content'
 import { readingTime, type Post, type PostMeta } from './post'
 
 /**
@@ -14,42 +13,9 @@ const POSTS_DIR = join(process.cwd(), 'src/content/writing')
 
 export type { Post, PostMeta }
 
-/** Drafts are readable in `next dev` and never published by a production build. */
-const includeDrafts = process.env.NODE_ENV === 'development'
-
-function parse(file: string): Post {
-  const slug = file.replace(/\.md$/, '')
-  const { data, content } = parseFrontmatter(readFileSync(join(POSTS_DIR, file), 'utf8'))
-
-  if (typeof data.title !== 'string' || typeof data.date !== 'string') {
-    throw new Error(`${file}: frontmatter needs a string \`title\` and \`date\``)
-  }
-  if (Number.isNaN(Date.parse(data.date))) {
-    throw new Error(`${file}: \`date\` must be parseable, got "${data.date}"`)
-  }
-
-  return {
-    slug,
-    title: data.title,
-    description: typeof data.description === 'string' ? data.description : '',
-    date: data.date,
-    tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-    draft: data.draft === true,
-    readingTime: readingTime(content),
-    content,
-  }
-}
-
 function allPosts(): Post[] {
-  let files: string[]
-  try {
-    files = readdirSync(POSTS_DIR).filter((f) => f.endsWith('.md') && !f.startsWith('_'))
-  } catch {
-    return [] // No content directory yet — an empty section, not a build failure.
-  }
-  return files
-    .map(parse)
-    .filter((post) => includeDrafts || !post.draft)
+  return loadEntries(POSTS_DIR)
+    .map((entry) => ({ ...entry, readingTime: readingTime(entry.content) }))
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
 }
 
@@ -61,4 +27,3 @@ export function getPosts(): PostMeta[] {
 export function getPost(slug: string): Post | undefined {
   return allPosts().find((post) => post.slug === slug)
 }
-

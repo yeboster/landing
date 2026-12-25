@@ -22,7 +22,7 @@ Components for the portfolio index and the case-study pages: hero, project cards
 - A comment in `data.ts` states that it is rendered only by Server Components, so the Lucide icon components never cross the server/client boundary. `[data.ts:skills]`
 - `primaryTarget`: with a case study, the card links to `/portfolio/${project.slug}`. Without one, it uses `links.find(l => l.href === project.href) ?? links[0]` as an external link. The code has no guard for an empty `links`. `[project-card.tsx:primaryTarget]`
 - `ordered()` sorts `getCaseStudies()` by each study's index in `projects` (studies not found rank last), breaking ties with newest `date` first. `CaseStudyNav` returns `null` when there is no previous or next study. `[case-study-nav.tsx:ordered]` `[case-study-nav.tsx:CaseStudyNav]`
-- Reading time is `Math.max(1, Math.round(words / 230))`. `[case-study-meta.tsx:readingMinutes]`
+- Reading time is `readingTime` from `@/lib/post`, as for posts, so code blocks don't count. `[case-study-meta.tsx:CaseStudyMeta]`
 - The Role row renders only when `project?.role` is set; the Stack row renders only when `study.tags.length > 0`. `[case-study-meta.tsx:CaseStudyMeta]`
 - `ProjectLogo` renders `project.image`, else `project.icon`, else `null`. Sizes are `sm`/`md`/`lg` with image sizes 48/96/160. `[project-logo.tsx:ProjectLogo]`
 - `TagList` returns `null` when `tags` is empty. `[tag-list.tsx:TagList]`

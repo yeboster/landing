@@ -25,10 +25,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   authors: [{ name: site.person, url: siteUrl }],
   creator: site.person,
-  alternates: {
-    canonical: siteUrl,
-    types: feedAlternates,
-  },
+  // No canonical here: any page that forgot its own would claim to be the homepage.
+  alternates: { types: feedAlternates },
   openGraph: {
     title: defaultTitle,
     description,
@@ -68,7 +66,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()` }} />
+        <script dangerouslySetInnerHTML={{ __html: `(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')})()` }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
         {/*
           Entrance animations start elements at `opacity: 0` and rely on JS to

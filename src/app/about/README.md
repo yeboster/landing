@@ -7,7 +7,7 @@ The `/about` route segment. It renders the About page, which also serves as the 
 ## Interface
 
 - `[page.tsx:AboutPage]` - default export. Renders `<main>` containing `PrintMasthead`, `AboutHero`, `CareerTimeline`, `SkillsSection`, `PrinciplesSection` and `AboutCta`, in that order.
-- `[page.tsx:metadata]` - `title: 'About'`, plus a `description` built from `site.person`, `site.role` and `site.company`.
+- `[page.tsx:metadata]` - `pageMetadata` (`src/lib/metadata.ts`) with `path: '/about'`, `title: 'About'` and a `description` built from `site.person`, `site.role` and `site.company`.
 - `[opengraph-image.tsx:Image]` - default export. Returns `ogImage({ title: 'About', subtitle })` from `@/lib/og`.
 - `[opengraph-image.tsx:alt]`, `[opengraph-image.tsx:size]`, `[opengraph-image.tsx:contentType]` - `alt` is ``About ${site.person}``. `size` and `contentType` are re-exported from `@/lib/og`.
 

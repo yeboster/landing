@@ -33,14 +33,14 @@ build/request time by loaders in `src/lib`, not by code in this directory.
 - `[now.ts:updated]` doc comment: bump `updated` whenever the `focus` list changes.
 - `[now.ts:FocusItem.kind]` must be one of `'work' | 'infra' | 'agents' | 'site'`; `[src/components/now/focus-grid.tsx:focusIcons]` is a `Record<FocusItem['kind'], ReactNode>`, so adding a `kind` requires adding an icon there for the type check to pass.
 - `[now.ts:focus]` entry with `kind: 'work'` builds its `title` and `description` from `[src/lib/site.ts:site]` (`site.company`, `site.role`) rather than hard-coding them.
-- Markdown in `projects/` and `writing/`: only files ending in `.md` and not starting with `_` are loaded (`[src/lib/projects.ts:all]`, `[src/lib/writing.ts:allPosts]`), so `_template.md` is never published.
-- Markdown frontmatter must have string `title` and a `Date.parse`-able string `date`, otherwise `parse` throws (`[src/lib/projects.ts:parse]`, `[src/lib/writing.ts:parse]`).
-- Files with frontmatter `draft: true` are included only when `NODE_ENV === 'development'` (`[src/lib/projects.ts:includeDrafts]`, `[src/lib/writing.ts:includeDrafts]`).
+- Markdown in `projects/` and `writing/`: only files ending in `.md` and not starting with `_` are loaded (`[src/lib/content.ts:loadEntries]`), so `_template.md` is never published.
+- Markdown frontmatter must have string `title` and a `Date.parse`-able string `date`, and `draft`, when present, must be exactly `true` or `false`; otherwise `parse` throws (`[src/lib/content.ts:parse]`).
+- Files with frontmatter `draft: true` are included only when `NODE_ENV === 'development'` (`[src/lib/content.ts:includeDrafts]`).
 
 ## Side Effects
 
 - None. `[about.ts]` and `[now.ts]` only declare constants and types; `[now.ts]` imports `[src/lib/site.ts:site]` at module load.
-- (Outside this directory) `[src/lib/projects.ts:all]` and `[src/lib/writing.ts:allPosts]` read `projects/` and `writing/` from disk with `readdirSync`/`readFileSync`.
+- (Outside this directory) `[src/lib/content.ts:loadEntries]` reads `projects/` and `writing/` from disk with `readdirSync`/`readFileSync`.
 
 ## Verification
 

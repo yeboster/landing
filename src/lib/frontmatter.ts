@@ -1,3 +1,6 @@
+/** A quote strips only when it wraps the whole value: `"Fast" and "correct"` keeps its quotes. */
+const QUOTED = /^(["'])((?:(?!\1).)*)\1$/
+
 /**
  * Frontmatter for this site's fixed content schemas: `key: value` pairs, plus
  * inline `[a, b]` lists and true/false. Not a general YAML parser and not
@@ -20,18 +23,18 @@ export function parseFrontmatter(raw: string): {
     const pair = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/)
     if (!pair) continue
     const [, key] = pair
-    let value: unknown = pair[2].trim().replace(/^["'](.*)["']$/, '$1')
+    const value = pair[2].trim()
 
-    if (value === 'true') value = true
-    else if (value === 'false') value = false
-    else if (typeof value === 'string' && /^\[.*\]$/.test(value)) {
-      value = value
+    // Quoting is how a value that looks like a boolean or a list stays text.
+    if (QUOTED.test(value)) data[key] = value.replace(QUOTED, '$2')
+    else if (value === 'true' || value === 'false') data[key] = value === 'true'
+    else if (/^\[.*\]$/.test(value)) {
+      data[key] = value
         .slice(1, -1)
         .split(',')
-        .map((item) => item.trim().replace(/^["'](.*)["']$/, '$1'))
+        .map((item) => item.trim().replace(QUOTED, '$2'))
         .filter(Boolean)
-    }
-    data[key] = value
+    } else data[key] = value
   }
   return { data, content: match[2] }
 }

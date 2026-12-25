@@ -5,7 +5,7 @@ import { PostFooter } from '@/components/writing/post-footer'
 import { PostHeader } from '@/components/writing/post-header'
 import { TableOfContents, TableOfContentsDisclosure, TOC_MIN_HEADINGS } from '@/components/writing/table-of-contents'
 import { headings, Markdown } from '@/lib/markdown'
-import { feedAlternates, site, siteUrl } from '@/lib/site'
+import { articleJsonLd, articleMetadata } from '@/lib/metadata'
 import { getPost, getPosts } from '@/lib/writing'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -19,19 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getPost(slug)
   if (!post) return {}
 
-  return {
-    title: post.title,
-    description: post.description,
-    alternates: { canonical: `${siteUrl}/writing/${post.slug}`, types: feedAlternates },
-    openGraph: {
-      type: 'article',
-      title: post.title,
-      description: post.description,
-      url: `${siteUrl}/writing/${post.slug}`,
-      publishedTime: post.date,
-      tags: post.tags,
-    },
-  }
+  return articleMetadata({ ...post, path: `/writing/${slug}` })
 }
 
 export default async function PostPage({ params }: Props) {
@@ -39,23 +27,12 @@ export default async function PostPage({ params }: Props) {
   const post = getPost(slug)
   if (!post) notFound()
 
-  const articleSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: post.title,
-    description: post.description,
-    datePublished: post.date,
-    author: { '@type': 'Person', name: site.person, url: siteUrl },
-    mainEntityOfPage: `${siteUrl}/writing/${post.slug}`,
-  }
-
   const outline = headings(post.content)
   const toc = outline.length >= TOC_MIN_HEADINGS ? outline : null
 
-  // `<` escaped so a title containing `</script>` can't close the tag early.
   return (
     <main className="flex-1">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJsonLd('BlogPosting', { ...post, path: `/writing/${slug}` }) }} />
       <div className="container pb-24 pt-12 md:pb-32 md:pt-20">
         {/* Three columns on wide screens keep the article centred with the outline beside it. */}
         <div className="mx-auto max-w-2xl xl:grid xl:max-w-none xl:grid-cols-[minmax(0,1fr)_minmax(0,42rem)_minmax(0,1fr)] xl:gap-12">

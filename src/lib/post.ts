@@ -29,9 +29,13 @@ export function formatDate(date: string, style: 'long' | 'short' = 'long') {
 
 const WORDS_PER_MINUTE = 230
 
+// Closes on a run at least as long as the opening one, or at the end of the
+// text, like the renderer in `markdown.tsx`.
+const FENCED_CODE = /^[ \t]*(`{3,})[^`\n]*$[\s\S]*?(?:^[ \t]*\1`*[ \t]*$|$(?![\s\S]))/gm
+
 /** Counts prose words only, so a long code block doesn't inflate the estimate. */
 export function readingTime(markdown: string) {
-  const prose = markdown.replace(/```[\s\S]*?```/g, ' ')
+  const prose = markdown.replace(FENCED_CODE, ' ')
   const words = prose.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu)?.length ?? 0
   return Math.max(1, Math.round(words / WORDS_PER_MINUTE))
 }

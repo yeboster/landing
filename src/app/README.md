@@ -17,7 +17,7 @@ Each child directory is one route segment. Content is file-backed. Posts and cas
 ## Interface
 
 - `[layout.tsx:RootLayout]` - default export. Renders `<html>`, an inline theme script, a JSON-LD `personSchema`, a `<noscript>` style, a skip link to `#main-content`, and `ThemeProvider` > `MotionProvider` wrapping `ScrollProgress`, `Cursor`, `CommandPaletteHost posts={getPosts()}`, `KonamiMatrix`, `Navbar`, `{children}` and `Footer`.
-- `[layout.tsx:metadata]` - title template `%s | ${site.person}` with `defaultTitle`, `metadataBase: new URL(siteUrl)`, `alternates` (canonical `siteUrl` plus the `application/rss+xml` feed `/writing/rss.xml`), `openGraph`, `twitter`, `icons` and `manifest: '/site.webmanifest'`.
+- `[layout.tsx:metadata]` - title template `%s | ${site.person}` with `defaultTitle`, `metadataBase: new URL(siteUrl)`, `alternates` (the `application/rss+xml` feed `/writing/rss.xml`, no canonical), `openGraph`, `twitter`, `icons` and `manifest: '/site.webmanifest'`.
 - `[layout.tsx:viewport]` - `themeColor` `#f9fafb` (light) and `#111827` (dark).
 - `[page.tsx:HomePage]` - default export. Renders `Hero`, `Highlights`, `SelectedWork caseStudies={caseStudySlugs()}`, `Manifesto`, `NowAndOss`, `TerminalSection` and `ClosingCta`.
 - `[page.tsx:metadata]` - `title: { absolute: defaultTitle }` and canonical `site.siteUrl`.
@@ -33,7 +33,7 @@ Each child directory is one route segment. Content is file-backed. Posts and cas
 ### Subdirectories
 
 - about: [./about/README.md](./about/README.md) - `/about`, the About page, which is also the printable CV, plus its OG image.
-- api: [./api/README.md](./api/README.md) - server JSON route handlers: `/api/github-stats` (GitHub counters, `revalidate = 3600`) and `/api/paris-weather` (Open-Meteo, `revalidate = 900`).
+- api: [./api/README.md](./api/README.md) - server JSON route handlers: `/api/github-stats` (GitHub counters, upstream fetches cached for 3600 s) and `/api/paris-weather` (Open-Meteo, upstream fetch cached for 900 s).
 - contact: [./contact/README.md](./contact/README.md) - `/contact`, the contact page that hosts `ContactForm` and `ContactAside`, plus its OG image.
 - now: [./now/README.md](./now/README.md) - `/now`, the "Now" page (`NowHero` and `FocusGrid`), plus its OG image.
 - portfolio: [./portfolio/README.md](./portfolio/README.md) - `/portfolio`, the project listing, and `/portfolio/[slug]`, the case-study pages.
@@ -41,8 +41,8 @@ Each child directory is one route segment. Content is file-backed. Posts and cas
 
 ## Invariants
 
-- `[layout.tsx:metadata]` - the root `alternates` holds the RSS feed link. Child segments that set their own `alternates` replace it and must pass `types: feedAlternates` (`src/lib/site.ts`) again. `[page.tsx:metadata]`, `contact`, `portfolio`, `portfolio/[slug]`, `writing` and `writing/[slug]` all do.
-- `[layout.tsx:RootLayout]` - `<html>` has `suppressHydrationWarning`. Before hydration, the inline head script adds the `dark` class when `localStorage.theme === 'dark'`, or when no theme is stored and `prefers-color-scheme: dark` matches.
+- `[layout.tsx:metadata]` - the root `alternates` holds the RSS feed link. Child segments that set their own `alternates` replace it and must pass `types: feedAlternates` (`src/lib/site.ts`) again. `[page.tsx:metadata]` does, and every other page goes through `pageMetadata` or `articleMetadata` (`src/lib/metadata.ts`), which also restate `openGraph` and `twitter`. A page that sets none of these has no canonical and is shared as the homepage.
+- `[layout.tsx:RootLayout]` - `<html>` has `suppressHydrationWarning`. Before hydration, the inline head script adds the `dark` class when `localStorage.theme === 'dark'`, or when no valid theme is stored (or storage is blocked) and `prefers-color-scheme: dark` matches.
 - `[layout.tsx:RootLayout]` - the `<noscript>` style forces `opacity:1`, `transform:none` and `filter:none` on elements whose inline style contains `opacity:0;`. Per the code comment, this keeps entrance-animated content visible without JS.
 - `[layout.tsx:RootLayout]` - the skip link targets `#main-content`, a `tabIndex={-1}` spacer `div` rendered right after `Navbar`.
 - `[navbar.tsx:Navbar]` - the header is never hidden when reduced motion is on, the menu is open, focus is inside the header, or `scrollY < TOP_ZONE` (`80`). Scroll deltas within `SCROLL_DELTA` (`6`) do not toggle visibility.
@@ -52,9 +52,9 @@ Each child directory is one route segment. Content is file-backed. Posts and cas
 ## Side Effects
 
 - `[layout.tsx:RootLayout]` - calls `getPosts()` (`src/lib/writing.ts`), which reads `src/content/writing` with `readdirSync` and `readFileSync`. The inline script reads `localStorage.getItem('theme')` and mutates `document.documentElement.classList`. It imports `./globals.css` and loads the Inter, Instrument Serif and JetBrains Mono fonts via `next/font/google`.
-- `[navbar.tsx:Navbar]` - while the menu is open, sets `document.body.style.overflow = 'hidden'` (restored on close) and moves focus to the first link. It adds a `keydown` listener on `window` and a `change` listener on `matchMedia('(min-width: 768px)')`, and removes both on cleanup. It subscribes to page scroll through Motion's `useScroll()` and `useMotionValueEvent(scrollY, 'change', …)`, reads `window.scrollY` on mount, and reads `document.activeElement` on each scroll change.
+- `[navbar.tsx:Navbar]` - while the menu is open, holds `lockScroll()` (`src/components/scroll-lock.ts`, released on close) and moves focus to the first link. It adds a `keydown` listener on `window` and a `change` listener on `matchMedia('(min-width: 768px)')`, and removes both on cleanup. It subscribes to page scroll through Motion's `useScroll()` and `useMotionValueEvent(scrollY, 'change', …)`, reads `window.scrollY` on mount, and reads `document.activeElement` on each scroll change.
 - `[page.tsx:HomePage]` - `caseStudySlugs()` (`src/lib/projects.ts`) reads `src/content/projects` with `readdirSync` and `readFileSync`.
-- `[sitemap.ts:sitemap]` - `getPosts()` and `getCaseStudies()` read `src/content/writing` and `src/content/projects`. Static pages use `lastModified: new Date()`.
+- `[sitemap.ts:sitemap]` - `getPosts()` and `getCaseStudies()` read `src/content/writing` and `src/content/projects`. Only posts and case studies carry `lastModified` (their frontmatter date); static pages have no known date and omit it.
 - `[footer.tsx:Footer]` - reads `new Date().getFullYear()` at render.
 - `[opengraph-image.tsx:Image]` - `ogImage` in `src/lib/og.tsx` reads `public/images/logo-light.svg` from disk and fetches the Inter font files from `github.com`.
 - `[not-found.tsx:NotFound]`, `[template.tsx:Template]`, `[robots.ts:robots]` - None in these files.

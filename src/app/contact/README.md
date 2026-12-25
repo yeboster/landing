@@ -7,13 +7,13 @@ The `/contact` route segment. It renders the Contact page, a hero plus the conta
 ## Interface
 
 - `[page.tsx:ContactPage]` - default export. Renders `ContactHero`, then a section that wraps `ContactForm` in `Reveal`, followed by `ContactAside`.
-- `[page.tsx:metadata]` - sets `title: 'Contact'`, a `description` that interpolates `site.responseTime`, and `alternates` (canonical `${siteUrl}/contact` plus the `application/rss+xml` feed `/writing/rss.xml`).
+- `[page.tsx:metadata]` - `pageMetadata` (`src/lib/metadata.ts`) with `path: '/contact'`, `title: 'Contact'` and a `description` that interpolates `site.responseTime`.
 - `[opengraph-image.tsx:Image]` - default export. Returns `ogImage({ title: 'Contact', subtitle })`, where `subtitle` uses `site.availability.label` and `site.responseTime`.
 - `[opengraph-image.tsx:alt]`, `[opengraph-image.tsx:size]`, `[opengraph-image.tsx:contentType]` - `alt` is ``Contact ${site.person}``. `size` and `contentType` are re-exported from `@/lib/og`.
 
 ## Invariants
 
-- `[page.tsx:metadata]` - setting `alternates` replaces the root layout's `alternates`, so the RSS feed link must be restated here (per the code comment).
+- `[page.tsx:metadata]` - goes through `pageMetadata`, which restates the canonical URL, the RSS feed link, `openGraph` and `twitter` that would otherwise be the root layout's.
 - `[page.tsx:ContactPage]` - the form section comes before `ContactAside` in the DOM. The code comment says the form leads in both the layout and the reading order.
 
 ## Side Effects

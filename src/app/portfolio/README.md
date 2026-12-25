@@ -7,7 +7,7 @@ The `/portfolio` route segment, titled "Work". It lists projects from `projects`
 ## Interface
 
 - `[page.tsx:PortfolioPage]` - default export. Renders `PortfolioHero` (with `projectCount` and `caseStudyCount`), an optional featured `ProjectCard`, then a grid of the remaining `ProjectCard`s, `StackGrid`, `ProfileLinks` and `ContactCta`.
-- `[page.tsx:metadata]` - `title: 'Work'`, a `description`, and `alternates` (canonical `${siteUrl}/portfolio` plus `types: feedAlternates`).
+- `[page.tsx:metadata]` - `pageMetadata` (`src/lib/metadata.ts`) with `path: '/portfolio'`, `title: 'Work'` and a `description`.
 - `[opengraph-image.tsx:Image]` - default export. Returns `ogImage({ title: 'Selected work', subtitle })`.
 - `[opengraph-image.tsx:alt]`, `[opengraph-image.tsx:size]`, `[opengraph-image.tsx:contentType]` - `alt` is ``${site.person} — Selected work``. `size` and `contentType` are re-exported from `@/lib/og`.
 - `[slug]`: [./[slug]/README.md](./[slug]/README.md) - the dynamic case-study page (`/portfolio/[slug]`) and its Open Graph image.
@@ -16,7 +16,7 @@ The `/portfolio` route segment, titled "Work". It lists projects from `projects`
 
 - `[page.tsx:PortfolioPage]` - `featured` is the first entry in `projects` with `featured` truthy (`projects.find`). Every other project is rendered in the grid, so no project appears twice.
 - `[page.tsx:PortfolioPage]` - `hasCaseStudy` for each card is `caseStudies.has(project.slug)`, where `caseStudies = new Set(caseStudySlugs())`. `caseStudyCount` counts only projects whose slug is in that set.
-- `[page.tsx:metadata]` - setting `alternates` replaces the root layout's, so it passes `types: feedAlternates` again to keep the RSS feed link.
+- `[page.tsx:metadata]` - goes through `pageMetadata`, which restates the canonical URL, the RSS feed link, `openGraph` and `twitter` that would otherwise be the root layout's.
 
 ## Side Effects
 

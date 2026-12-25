@@ -3,11 +3,15 @@ import { siteUrl } from '@/lib/site'
 import { getCaseStudies } from '@/lib/projects'
 import { getPosts } from '@/lib/writing'
 
+/**
+ * `lastModified` appears only where a real date exists. The static pages have
+ * none, and stamping them with the build time would claim that every deploy
+ * changed every page, which teaches crawlers to ignore the field.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = ['', '/about', '/portfolio', '/now', '/writing', '/contact'].map(
     (path) => ({
       url: `${siteUrl}${path}`,
-      lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: path === '' ? 1 : 0.8,
     }),

@@ -8,15 +8,16 @@ import { ProjectCard } from '@/components/portfolio/project-card'
 import { ProfileLinks } from '@/components/portfolio/profile-links'
 import { StackGrid } from '@/components/portfolio/stack-grid'
 import { Section, SectionHeader } from '@/components/ui/section'
+import { pageMetadata } from '@/lib/metadata'
 import { caseStudySlugs } from '@/lib/projects'
 import { projects } from '@/lib/projects-data'
-import { feedAlternates, site, siteUrl } from '@/lib/site'
+import { site } from '@/lib/site'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/portfolio',
   title: 'Work',
   description: `${site.person}'s projects and case studies: Rust smart contracts, TypeScript, and a GitOps Kubernetes cluster.`,
-  alternates: { canonical: `${siteUrl}/portfolio`, types: feedAlternates },
-}
+})
 
 export default function PortfolioPage() {
   const caseStudies = new Set(caseStudySlugs())

@@ -3,18 +3,14 @@ import type { Metadata } from 'next'
 import { WritingEmptyState } from '@/components/writing/empty-state'
 import { PostList } from '@/components/writing/post-list'
 import { WritingHero } from '@/components/writing/writing-hero'
-import { feedAlternates, siteUrl } from '@/lib/site'
+import { pageMetadata } from '@/lib/metadata'
 import { getPosts } from '@/lib/writing'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/writing',
   title: 'Writing',
   description: 'Long-form notes on Rails, Rust, Kubernetes, and the AI plumbing in between.',
-  // Setting `alternates` replaces the layout's, so the feed link is restated here.
-  alternates: {
-    canonical: `${siteUrl}/writing`,
-    types: feedAlternates,
-  },
-}
+})
 
 export default function WritingPage() {
   const posts = getPosts()

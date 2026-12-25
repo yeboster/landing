@@ -7,7 +7,7 @@ The dynamic `/writing/[slug]` route segment. It renders one blog post from a Mar
 ## Interface
 
 - `[page.tsx:generateStaticParams]` - returns `{ slug }` for each entry from `getPosts()`.
-- `[page.tsx:generateMetadata]` - `async ({ params }) => Metadata`. Sets `title`, `description`, `alternates` (canonical `${siteUrl}/writing/${slug}` plus `types: feedAlternates`) and `openGraph` (`type: 'article'`, `publishedTime: post.date`, `tags: post.tags`).
+- `[page.tsx:generateMetadata]` - `async ({ params }) => Metadata`. Returns `articleMetadata` (`src/lib/metadata.ts`) for `/writing/${slug}`: canonical, feed link, article `openGraph` and `twitter`.
 - `[page.tsx:PostPage]` - default export, `async`. Renders a `<script type="application/ld+json">`, `PostHeader`, an optional `TableOfContentsDisclosure` and `TableOfContents`, `Markdown source={post.content}` and `PostFooter`.
 - `[opengraph-image.tsx:generateStaticParams]` - same slug list as the page, from `getPosts()`.
 - `[opengraph-image.tsx:Image]` - default export, `async`. Calls `ogImage({ title: post?.title ?? 'Writing', subtitle: post?.description || undefined })`.
@@ -17,7 +17,7 @@ The dynamic `/writing/[slug]` route segment. It renders one blog post from a Mar
 
 - `[page.tsx:PostPage]` - calls `notFound()` when `getPost(slug)` returns nothing.
 - `[page.tsx:generateMetadata]` - returns `{}` when the slug has no post.
-- `[page.tsx:PostPage]` - the JSON-LD payload is `JSON.stringify(articleSchema).replace(/</g, '\\u003c')`. Per the code comment, this stops a title containing `</script>` from closing the tag early.
+- `[page.tsx:PostPage]` - the JSON-LD payload comes from `articleJsonLd('BlogPosting', …)` (`src/lib/metadata.ts`), which escapes `<` so a title containing `</script>` can't close the tag early.
 - `[page.tsx:PostPage]` - a table of contents is rendered only when `headings(post.content).length >= TOC_MIN_HEADINGS`.
 - `[opengraph-image.tsx:Image]` - falls back to the title `'Writing'` when the slug does not resolve.
 

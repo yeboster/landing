@@ -6,12 +6,14 @@ import { CareerTimeline } from '@/components/about/career-timeline'
 import { PrinciplesSection } from '@/components/about/principles-section'
 import { PrintMasthead } from '@/components/about/print-masthead'
 import { SkillsSection } from '@/components/about/skills-section'
+import { pageMetadata } from '@/lib/metadata'
 import { site } from '@/lib/site'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/about',
   title: 'About',
   description: `${site.person} — ${site.role} at ${site.company}, Paris. Career history, technical background, and how I work.`,
-}
+})
 
 /**
  * Also the printable CV (`site.resumePath`): the masthead only shows on paper,

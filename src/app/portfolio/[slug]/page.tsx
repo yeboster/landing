@@ -11,9 +11,9 @@ import { ProjectLogo } from '@/components/portfolio/project-logo'
 import { Eyebrow } from '@/components/ui/eyebrow'
 import { TableOfContents, TableOfContentsDisclosure, TOC_MIN_HEADINGS } from '@/components/writing/table-of-contents'
 import { headings, Markdown } from '@/lib/markdown'
+import { articleJsonLd, articleMetadata } from '@/lib/metadata'
 import { getCaseStudies, getCaseStudy } from '@/lib/projects'
 import { getProject } from '@/lib/projects-data'
-import { feedAlternates, siteUrl } from '@/lib/site'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -26,19 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const study = getCaseStudy(slug)
   if (!study) return {}
 
-  return {
-    title: study.title,
-    description: study.description,
-    alternates: { canonical: `${siteUrl}/portfolio/${study.slug}`, types: feedAlternates },
-    openGraph: {
-      type: 'article',
-      title: study.title,
-      description: study.description,
-      url: `${siteUrl}/portfolio/${study.slug}`,
-      publishedTime: study.date,
-      tags: study.tags,
-    },
-  }
+  return articleMetadata({ ...study, path: `/portfolio/${slug}` })
 }
 
 export default async function CaseStudyPage({ params }: Props) {
@@ -53,6 +41,7 @@ export default async function CaseStudyPage({ params }: Props) {
 
   return (
     <main className="flex-1">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJsonLd('Article', { ...study, path: `/portfolio/${slug}` }) }} />
       <article className="container pt-12 md:pt-20">
         <header className="mx-auto max-w-5xl">
           <Reveal immediate>
