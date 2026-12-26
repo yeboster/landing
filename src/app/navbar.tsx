@@ -2,9 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useId, useRef, useState } from 'react'
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Menu, X } from 'lucide-react'
+import { clsx } from 'clsx'
 
 import { isActivePath, primaryNav } from '@/components/chrome/nav-config'
 import { PaletteTrigger } from '@/components/chrome/palette-trigger'
@@ -12,15 +12,17 @@ import { ScrambleText } from '@/components/scramble-text'
 import { lockScroll } from '@/components/scroll-lock'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Logo } from '@/components/ui/logo'
+import { usePresence } from '@/components/use-presence'
 import { useReducedMotion } from '@/components/use-reduced-motion'
-import { ease } from '@/lib/motion'
+import { easing } from '@/lib/motion'
 import { site } from '@/lib/site'
-import { cn } from '@/lib/utils'
 
 /** Below this the bar is always shown and transparent. */
 const TOP_ZONE = 80
 /** Ignore scroll jitter smaller than this before hiding or revealing. */
 const SCROLL_DELTA = 6
+/** Mobile menu, in and out. */
+const MENU_MS = 220
 
 export default function Navbar({ hasPosts }: { hasPosts: boolean }) {
   const links = primaryNav(hasPosts)
@@ -33,27 +35,45 @@ export default function Navbar({ hasPosts }: { hasPosts: boolean }) {
   const headerRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const firstLinkRef = useRef<HTMLAnchorElement>(null)
-  const { scrollY } = useScroll()
+  const activePillRef = useRef<HTMLSpanElement>(null)
+  const lastActiveLinkRef = useRef<HTMLElement | null>(null)
+  const menuPresent = usePresence(open, reduce ? 0 : MENU_MS)
 
   // Glass once the page moves; hide on scroll down, reveal on scroll up. The
   // bar stays put under reduced motion, while the menu is open, and while
   // keyboard focus is inside it.
-  useMotionValueEvent(scrollY, 'change', (latest) => {
-    setScrolled(latest > 8)
-    const focusInside = headerRef.current?.contains(document.activeElement) ?? false
-    if (reduce || open || focusInside || latest < TOP_ZONE) {
-      setHidden(false)
-      return
-    }
-    const delta = latest - (scrollY.getPrevious() ?? latest)
-    if (delta > SCROLL_DELTA) setHidden(true)
-    else if (delta < -SCROLL_DELTA) setHidden(false)
-  })
-
-  // A restored scroll position (back/forward, reload) should start as glass.
   useEffect(() => {
-    setScrolled(window.scrollY > 8)
-  }, [])
+    let previous = window.scrollY
+    const onScroll = () => {
+      const latest = window.scrollY
+      const delta = latest - previous
+      previous = latest
+      setScrolled(latest > 8)
+      const focusInside = headerRef.current?.contains(document.activeElement) ?? false
+      if (reduce || open || focusInside || latest < TOP_ZONE) setHidden(false)
+      else if (delta > SCROLL_DELTA) setHidden(true)
+      else if (delta < -SCROLL_DELTA) setHidden(false)
+    }
+    // A restored scroll position (back/forward, reload) should start as glass.
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [reduce, open])
+
+  // Slide the active pill over from the link it was on. Both are measured now,
+  // so a resize in between does not matter; `left`/`right` rather than a scale,
+  // which would squash the rounded ends.
+  useLayoutEffect(() => {
+    const pill = activePillRef.current
+    const link = pill?.parentElement ?? null
+    const from = lastActiveLinkRef.current
+    lastActiveLinkRef.current = link
+    if (reduce || !pill || !link || !from || from === link) return
+    const a = from.getBoundingClientRect()
+    const b = link.getBoundingClientRect()
+    if (!a.width || !b.width) return
+    pill.animate([{ left: `${a.left - b.left}px`, right: `${b.right - a.right}px` }, {}], { duration: 350, easing })
+  }, [pathname, reduce])
 
   // Close the mobile menu on navigation.
   useEffect(() => {
@@ -90,25 +110,18 @@ export default function Navbar({ hasPosts }: { hasPosts: boolean }) {
     <>
       {/* Outside the header: its backdrop-filter would make this fixed layer
           size itself to the 64px bar instead of the viewport. */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            aria-hidden="true"
-            className="fixed inset-x-0 bottom-0 top-16 z-40 bg-background/40 backdrop-blur-sm md:hidden"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setOpen(false)}
-          />
-        )}
-      </AnimatePresence>
+      {menuPresent && (
+        <div
+          aria-hidden="true"
+          data-closing={open ? undefined : ''}
+          className="pop fixed inset-x-0 bottom-0 top-16 z-40 bg-background/40 backdrop-blur-sm data-[closing]:pointer-events-none md:hidden"
+          style={{ '--pop-ms': `${MENU_MS}ms` } as CSSProperties}
+          onClick={() => setOpen(false)}
+        />
+      )}
 
-      <motion.header
+      <header
         ref={headerRef}
-        initial={false}
-        animate={{ y: hidden ? '-100%' : 0 }}
-        transition={{ duration: 0.3, ease }}
         onFocusCapture={() => setHidden(false)}
         // Tabbing out of the open menu closes it, like any disclosure. Only
         // when focus lands somewhere else: a click on bare page leaves
@@ -117,8 +130,9 @@ export default function Navbar({ hasPosts }: { hasPosts: boolean }) {
           const next = e.relatedTarget as Node | null
           if (open && next && !e.currentTarget.contains(next)) setOpen(false)
         }}
-        className={cn(
-          'fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300 ease-out-expo',
+        className={clsx(
+          'fixed inset-x-0 top-0 z-50 border-b pr-[var(--scrollbar-gap,0px)] transition-[background-color,border-color,box-shadow,transform] duration-300 ease-out-expo',
+          hidden && '-translate-y-full',
           glass
             ? 'border-border/70 bg-background/75 shadow-soft backdrop-blur-xl backdrop-saturate-150'
             : 'border-transparent bg-transparent'
@@ -140,18 +154,13 @@ export default function Navbar({ hasPosts }: { hasPosts: boolean }) {
                       <Link
                         href={link.href}
                         aria-current={active ? 'page' : undefined}
-                        className={cn(
+                        className={clsx(
                           'relative isolate block rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200',
                           active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                         )}
                       >
                         {active && (
-                          <motion.span
-                            aria-hidden="true"
-                            layoutId="navbar-active"
-                            className="absolute inset-0 -z-10 rounded-full bg-foreground/[0.07]"
-                            transition={{ duration: 0.35, ease }}
-                          />
+                          <span ref={activePillRef} aria-hidden="true" className="absolute inset-0 -z-10 rounded-full bg-foreground/[0.07]" />
                         )}
                         <ScrambleText text={link.label} />
                       </Link>
@@ -173,7 +182,7 @@ export default function Navbar({ hasPosts }: { hasPosts: boolean }) {
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
-              aria-controls={menuId}
+              aria-controls={open ? menuId : undefined}
               aria-label={open ? 'Close menu' : 'Open menu'}
               className="inline-flex size-11 items-center justify-center rounded-full text-foreground transition-colors duration-200 hover:bg-muted"
             >
@@ -182,49 +191,42 @@ export default function Navbar({ hasPosts }: { hasPosts: boolean }) {
           </div>
         </div>
 
-        <AnimatePresence>
-          {open && (
-            <motion.nav
-              id={menuId}
-              aria-label="Mobile"
-              // Scrolls itself when zoom or a short screen leaves no room: the page behind is locked.
-              className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-background shadow-lift md:hidden"
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.22, ease }}
-            >
-              <ul className="container flex flex-col gap-1 py-4">
-                {links.map((link, i) => {
-                  const active = isActivePath(pathname, link.href)
-                  return (
-                    <motion.li
-                      key={link.href}
-                      initial={{ opacity: 0, y: -4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.03 * i, duration: 0.22, ease }}
+        {menuPresent && (
+          <nav
+            id={menuId}
+            aria-label="Mobile"
+            data-closing={open ? undefined : ''}
+            // Inert while it fades out, so a stray tap or Tab cannot land in it.
+            inert={!open}
+            // Scrolls itself when zoom or a short screen leaves no room: the page behind is locked.
+            className="pop absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-background shadow-lift md:hidden"
+            style={{ '--pop-ms': `${MENU_MS}ms`, '--pop-from': 'translateY(-8px)' } as CSSProperties}
+          >
+            <ul className="container flex flex-col gap-1 py-4">
+              {links.map((link, i) => {
+                const active = isActivePath(pathname, link.href)
+                return (
+                  <li key={link.href} className="pop" style={{ '--pop-from': 'translateY(-4px)', transitionDelay: `${30 * i}ms` } as CSSProperties}>
+                    <Link
+                      ref={i === 0 ? firstLinkRef : undefined}
+                      href={link.href}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => setOpen(false)}
+                      className={clsx(
+                        'flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium transition-colors',
+                        active ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                      )}
                     >
-                      <Link
-                        ref={i === 0 ? firstLinkRef : undefined}
-                        href={link.href}
-                        aria-current={active ? 'page' : undefined}
-                        onClick={() => setOpen(false)}
-                        className={cn(
-                          'flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium transition-colors',
-                          active ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
-                        )}
-                      >
-                        {link.label}
-                        {active && <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />}
-                      </Link>
-                    </motion.li>
-                  )
-                })}
-              </ul>
-            </motion.nav>
-          )}
-        </AnimatePresence>
-      </motion.header>
+                      {link.label}
+                      {active && <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
+        )}
+      </header>
     </>
   )
 }

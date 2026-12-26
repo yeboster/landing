@@ -1,8 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-
-import { cn } from '@/lib/utils'
+import { clsx } from 'clsx'
 
 const GLYPHS = '!<>-_\\/[]{}=+*^?#'
 /** Delay between one character starting to scramble and the next. */
@@ -91,7 +90,7 @@ export function ScrambleText({ text, className }: ScrambleTextProps) {
   if (!interactive) return <span className={className}>{text}</span>
 
   return (
-    <span className={cn('relative inline-block', className)} onPointerEnter={scramble} onPointerLeave={restore}>
+    <span className={clsx('relative inline-block', className)} onPointerEnter={scramble} onPointerLeave={restore}>
       <span className="invisible">{text}</span>
       <span aria-hidden="true" className="absolute inset-0 whitespace-nowrap">
         {display}

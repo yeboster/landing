@@ -1,4 +1,5 @@
-import { Code2, Globe } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowRight, Code2, Globe } from 'lucide-react'
 
 import { ButtonLink } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -27,16 +28,20 @@ export function CaseStudyMeta({ study, project }: { study: CaseStudy; project?: 
     <Card className="p-6 md:p-6">
       <h2 className="sr-only">Project details</h2>
       <dl className="grid grid-cols-2 gap-6 lg:grid-cols-1">
-        <Row term="Published">
-          <time dateTime={study.date}>{formatDate(study.date)}</time>
-        </Row>
-        <Row term="Reading time">{readingTime(study.content)} min</Row>
-        {project?.role && <Row term="Role">{project.role}</Row>}
+        {project?.role && (
+          <Row term="Role" className="col-span-2 lg:col-span-1">
+            {project.role}
+          </Row>
+        )}
         {study.tags.length > 0 && (
           <Row term="Stack" className="col-span-2 lg:col-span-1">
             <TagList tags={study.tags} label="Stack" />
           </Row>
         )}
+        <Row term={study.updated ? 'Updated' : 'Published'}>
+          <time dateTime={study.updated ?? study.date}>{formatDate(study.updated ?? study.date)}</time>
+        </Row>
+        <Row term="Reading time">{readingTime(study.content)} min</Row>
       </dl>
       {links.length > 0 && (
         <div className="mt-6 flex flex-wrap gap-2 border-t border-border pt-6">
@@ -50,6 +55,15 @@ export function CaseStudyMeta({ study, project }: { study: CaseStudy; project?: 
             )
           })}
         </div>
+      )}
+      {project && (
+        <Link
+          href={`/contact?about=${project.slug}`}
+          className="group mt-5 inline-flex items-center gap-1.5 rounded py-1 text-sm font-medium text-brand-ink"
+        >
+          Ask me about this project
+          <ArrowRight aria-hidden className="size-3.5 transition-transform duration-300 ease-out-expo group-hover:translate-x-0.5" />
+        </Link>
       )}
     </Card>
   )

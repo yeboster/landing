@@ -1,9 +1,9 @@
 'use client'
 
 import { Moon, Sun } from 'lucide-react'
+import { clsx } from 'clsx'
 
 import { useReducedMotion } from '@/components/use-reduced-motion'
-import { cn } from '@/lib/utils'
 import { useTheme } from './theme-provider'
 
 let revealStyleInjected = false
@@ -44,14 +44,15 @@ export function ThemeToggle({ className }: { className?: string }) {
     root.style.setProperty('--tx', `${x}px`)
     root.style.setProperty('--ty', `${y}px`)
     root.style.setProperty('--tr', `${r}px`)
-    document.startViewTransition(() => toggleTheme())
+    // `ready` rejects when a second click skips the reveal; the theme still switches.
+    document.startViewTransition(() => toggleTheme()).ready.catch(() => {})
   }
 
   return (
     <button
       type="button"
       onClick={handleClick}
-      className={cn(
+      className={clsx(
         'relative inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground md:size-9',
         className
       )}

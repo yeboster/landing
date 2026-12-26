@@ -2,6 +2,9 @@
 title: Project name
 description: One sentence on what it is and why it was worth building.
 date: 2026-09-06
+problem: One sentence. The trouble, in the reader's words.
+approach: One sentence. What you built and the choice that mattered.
+result: One sentence. What is possible now that was not before.
 tags: [Rust, TypeScript]
 draft: true
 ---
@@ -11,6 +14,10 @@ links the card to this page, and what makes the homepage "Case study" link appea
 
 Keep drafts as `draft: true` until every number and claim in them is one you can defend in
 an interview. A thin case study is worse than no case study.
+
+`problem`, `approach` and `result` sit at the top of the page for readers who skim. Give all
+three or none. When you change a published case study in substance, add `updated: YYYY-MM-DD`
+under `date`: it is what the sitemap and search engines are told.
 
 ## The problem
 

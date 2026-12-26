@@ -1,42 +1,24 @@
-import type { Variants } from 'motion/react'
-
 /**
- * Shared motion language. Every page used to carry its own copy of these
- * variants with slightly different timings; import from here instead so the
- * whole site moves the same way.
- *
- * No `filter: blur()` in shared variants: animating filter on gradient
- * (`bg-clip-text`) headings leaves them invisible in Chrome unless the filter
- * is cleared afterwards (see `transitionEnd` in split-text.tsx).
+ * Shared motion language: import from here so the whole site moves the same
+ * way. Everything runs on CSS and the Web Animations API; there is no
+ * animation library.
  */
 
 export const ease = [0.16, 1, 0.3, 1] as const
 
+/** The same curve for `style` and `element.animate()`. In classes, use `ease-out-expo`. */
+export const easing = `cubic-bezier(${ease.join(', ')})`
+
+/** Seconds. */
 export const duration = {
   fast: 0.3,
   base: 0.6,
   slow: 0.9,
 } as const
 
-export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: duration.base, ease } },
-}
+/** Where a scroll-in entrance starts from, as a CSS transform. It always fades in too. */
+export type Entrance = string
 
-export const fadeIn: Variants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: duration.base, ease } },
-}
-
-export const scaleIn: Variants = {
-  hidden: { opacity: 0, scale: 0.96, y: 16 },
-  visible: { opacity: 1, scale: 1, y: 0, transition: { duration: duration.base, ease } },
-}
-
-export const stagger = (staggerChildren = 0.08, delayChildren = 0): Variants => ({
-  hidden: {},
-  visible: { transition: { staggerChildren, delayChildren } },
-})
-
-/** Viewport settings for scroll-triggered entrances. */
-export const inView = { once: true, margin: '-80px' } as const
+export const fadeUp: Entrance = 'translateY(24px)'
+export const fadeIn: Entrance = 'none'
+export const scaleIn: Entrance = 'translateY(16px) scale(0.96)'

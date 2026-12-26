@@ -13,7 +13,7 @@ A route handler at `GET /writing/rss.xml`. It returns an RSS 2.0 feed of the wri
 ## Invariants
 
 - `[route.ts:GET]` - posts with `draft` set are excluded (`getPosts().filter((post) => !post.draft)`).
-- `[route.ts:GET]` - `escapeXml` is applied to post `title`, `description`, each tag and `site.name`. URLs built from `siteUrl` and `post.slug` are not escaped.
+- `[route.ts:GET]` - `escapeXml` is applied to post `title`, `description`, each tag and `site.person`. URLs built from `siteUrl` and `post.slug` are not escaped.
 - `[route.ts:GET]` - `lastBuildDate` is the date of `posts[0]`, the newest post. With no posts the element is left out and the channel has no items, which is still valid RSS 2.0.
 - `[route.ts:GET]` - the channel's `atom:link rel="self"` points to `${siteUrl}/writing/rss.xml`.
 

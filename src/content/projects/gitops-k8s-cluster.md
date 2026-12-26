@@ -1,7 +1,11 @@
 ---
 title: GitOps Kubernetes at Home
-description: A Talos cluster that exists in Git and nowhere else — bootstrapped with Ansible, reconciled by FluxCD.
+description: A Talos cluster that lives in Git and nowhere else, bootstrapped with Ansible and reconciled by FluxCD.
 date: 2026-09-08
+updated: 2026-12-26
+problem: A self-hosted server collects changes nobody wrote down, until it cannot be rebuilt.
+approach: Ansible installs Flux once. From then on the cluster pulls its own state from Git, on Talos, an OS with no SSH.
+result: The cluster can be deleted and rebuilt from the repository, and every change to it is a diff with history and a revert.
 tags: [Kubernetes, Talos, FluxCD, Ansible, Helm]
 draft: false
 ---

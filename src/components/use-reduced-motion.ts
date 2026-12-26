@@ -11,12 +11,11 @@ function subscribe(listener: () => void) {
 }
 
 /**
- * Whether the visitor asked for reduced motion. Use this, not Motion's hook of
- * the same name: that one already returns `true` on the hydration render, so any
- * component that renders different markup for it (the layout's ScrollProgress
- * does) fails hydration, and React then rebuilds the document and drops the
- * `dark` class from <html>. This one hydrates as `false`, corrects itself right
- * after, and follows later changes to the setting.
+ * Whether the visitor asked for reduced motion. Hydrates as `false`, like the
+ * server render, and corrects itself right after: answering `true` straight away
+ * would fail hydration wherever the markup differs (ScrollProgress renders
+ * nothing), and React would then rebuild the document and drop the `dark` class
+ * from <html>. Follows later changes to the setting.
  */
 export function useReducedMotion() {
   return useSyncExternalStore(

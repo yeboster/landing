@@ -10,11 +10,13 @@ import { TagList } from './tag-list'
 
 type Target = { href: string; cue: string; external: boolean }
 
-/** Where a click anywhere on the card goes: the case study when there is one, else the project itself. */
-function primaryTarget(project: Project, hasCaseStudy: boolean, links: ProjectLink[]): Target {
+const cues = { website: 'Visit the website', source: 'View the source' }
+
+/** Where a click anywhere on the card goes: the case study when there is one, else the live site, else the code. */
+function primaryTarget(project: Project, hasCaseStudy: boolean, links: ProjectLink[]): Target | null {
   if (hasCaseStudy) return { href: `/portfolio/${project.slug}`, cue: 'Read the case study', external: false }
-  const main = links.find((link) => link.href === project.href) ?? links[0]
-  return { href: main.href, cue: main.label, external: true }
+  const [main] = links
+  return main ? { href: main.href, cue: cues[main.kind], external: true } : null
 }
 
 const linkIcons = { website: Globe, source: Code2 }
@@ -41,10 +43,12 @@ export function ProjectCard({
 }) {
   const links = projectLinks(project)
   const target = primaryTarget(project, hasCaseStudy, links)
-  const secondary = links.filter((link) => link.href !== target.href)
+  const secondary = links.filter((link) => link.href !== target?.href)
   const Heading = headingLevel
 
-  const title = target.external ? (
+  const title = !target ? (
+    project.title
+  ) : target.external ? (
     <a href={target.href} target="_blank" rel="noopener noreferrer" className={stretched}>
       {project.title}
       <span className="sr-only">, {target.cue.toLowerCase()} (opens in a new tab)</span>
@@ -80,14 +84,16 @@ export function ProjectCard({
 
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-border pt-3 text-sm font-medium">
           {/* Visual cue only: the stretched title link already carries this destination. */}
-          <span aria-hidden className={cn('inline-flex items-center gap-1.5 py-1', hasCaseStudy ? 'text-brand-ink' : 'text-foreground')}>
-            {target.cue}
-            {target.external ? (
-              <ArrowUpRight className="size-3.5 transition-transform duration-300 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            ) : (
-              <ArrowRight className="size-3.5 transition-transform duration-300 ease-out-expo group-hover:translate-x-0.5" />
-            )}
-          </span>
+          {target && (
+            <span aria-hidden className={cn('inline-flex items-center gap-1.5 py-1', hasCaseStudy ? 'text-brand-ink' : 'text-foreground')}>
+              {target.cue}
+              {target.external ? (
+                <ArrowUpRight className="size-3.5 transition-transform duration-300 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              ) : (
+                <ArrowRight className="size-3.5 transition-transform duration-300 ease-out-expo group-hover:translate-x-0.5" />
+              )}
+            </span>
+          )}
           {secondary.map((link) => {
             const Icon = linkIcons[link.kind]
             return (

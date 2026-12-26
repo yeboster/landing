@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { motion } from 'motion/react'
 
+import { onceInView } from '@/components/in-view'
+import { Reveal } from '@/components/motion/reveal'
 import { useReducedMotion } from '@/components/use-reduced-motion'
-import { fadeUp, inView } from '@/lib/motion'
 import { site } from '@/lib/site'
 
 type Line = { type: 'cmd' | 'out'; text: string }
@@ -41,6 +41,8 @@ const PROJECTS_LINES = [
 const ROUTES: Record<string, string> = {
   about: '/about',
   portfolio: '/portfolio',
+  // What the navigation calls it.
+  work: '/portfolio',
   writing: '/writing',
   contact: '/contact',
   now: '/now',
@@ -62,6 +64,7 @@ export function TerminalCard() {
   const bootedRef = useRef(false)
   const commandsRef = useRef<string[]>([])
   const historyPointerRef = useRef(0)
+  const cardRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([])
@@ -117,6 +120,14 @@ export function TerminalCard() {
       setReady(true)
     })
   }
+
+  // Kept current, so a visitor with reduced motion gets the untyped intro: the
+  // preference is only known after the first render.
+  const runBootRef = useRef(runBoot)
+  useEffect(() => {
+    runBootRef.current = runBoot
+  })
+  useEffect(() => (cardRef.current ? onceInView(cardRef.current, () => runBootRef.current()) : undefined), [])
 
   function runCommand(raw: string) {
     const cmd = raw.trim()
@@ -199,83 +210,81 @@ export function TerminalCard() {
   }
 
   return (
-    // Clicking anywhere in the window focuses the prompt, like a real terminal.
-    // The input itself stays the keyboard target, so this needs no key handler.
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={inView}
-      variants={fadeUp}
-      onViewportEnter={runBoot}
-      onClick={() => {
-        // Focusing the prompt would clear text the visitor just selected to copy.
-        if (window.getSelection()?.toString()) return
-        inputRef.current?.focus()
-      }}
-      className="overflow-hidden rounded-3xl border border-border bg-card font-mono text-sm text-foreground shadow-soft transition-shadow duration-300 focus-within:shadow-glow"
-    >
-      <div className="flex items-center gap-2 border-b border-border bg-subtle px-4 py-3">
-        <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground/15" />
-        <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground/15" />
-        <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground/15" />
-        <span className="ml-3 text-xs text-muted-foreground">marco@bon.so ~ zsh</span>
-      </div>
-      <div ref={scrollRef} className="h-72 overflow-y-auto overscroll-contain px-5 py-4 leading-relaxed">
-        {/* Announces command output. Off while the intro types itself out, letter by letter. */}
-        <div role="log" aria-live={ready ? 'polite' : 'off'} aria-label="Terminal output" className="space-y-1">
-          {lines.map((line, i) => (
-            <div
-              key={i}
-              className={line.type === 'cmd' ? 'flex gap-2 text-foreground' : 'whitespace-pre-wrap break-words text-muted-foreground'}
-            >
-              {line.type === 'cmd' && (
-                <span aria-hidden="true" className="text-brand-ink">
-                  ❯
-                </span>
-              )}
-              <span>{line.text}</span>
+    <Reveal>
+      {/* Clicking anywhere in the window focuses the prompt, like a real terminal.
+          The input itself stays the keyboard target, so this needs no key handler. */}
+      <div
+        ref={cardRef}
+        onClick={() => {
+          // Focusing the prompt would clear text the visitor just selected to copy.
+          if (window.getSelection()?.toString()) return
+          inputRef.current?.focus()
+        }}
+        className="overflow-hidden rounded-3xl border border-border bg-card font-mono text-sm text-foreground shadow-soft transition-shadow duration-300 focus-within:shadow-glow"
+      >
+        <div className="flex items-center gap-2 border-b border-border bg-subtle px-4 py-3">
+          <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground/15" />
+          <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground/15" />
+          <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground/15" />
+          <span className="ml-3 text-xs text-muted-foreground">marco@bon.so ~ zsh</span>
+        </div>
+        <div ref={scrollRef} className="h-72 overflow-y-auto overscroll-contain px-5 py-4 leading-relaxed">
+          {/* Announces command output. Off while the intro types itself out, letter by letter. */}
+          <div role="log" aria-live={ready ? 'polite' : 'off'} aria-label="Terminal output" className="space-y-1">
+            {lines.map((line, i) => (
+              <div
+                key={i}
+                className={line.type === 'cmd' ? 'flex gap-2 text-foreground' : 'whitespace-pre-wrap break-words text-muted-foreground'}
+              >
+                {line.type === 'cmd' && (
+                  <span aria-hidden="true" className="text-brand-ink">
+                    ❯
+                  </span>
+                )}
+                <span>{line.text}</span>
+              </div>
+            ))}
+          </div>
+          {ready && (
+            <div className="mt-1 flex items-center gap-2">
+              <span aria-hidden="true" className="text-brand-ink">
+                ❯
+              </span>
+              <input
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                className="flex-1 bg-transparent text-foreground caret-brand outline-none placeholder:text-muted-foreground/60"
+                placeholder="help"
+                aria-label="Terminal input"
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+              />
             </div>
+          )}
+        </div>
+        {/* Its own click handling: tapping a command must not focus the prompt, which opens the phone keyboard. */}
+        <div
+          role="group"
+          aria-label="Quick commands"
+          onClick={(e) => e.stopPropagation()}
+          className="flex flex-wrap gap-2 border-t border-border bg-subtle px-4 py-3"
+        >
+          {QUICK_COMMANDS.map((command) => (
+            <button
+              key={command}
+              type="button"
+              disabled={!ready}
+              onClick={() => runCommand(command)}
+              className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors duration-200 hover:border-brand/40 hover:text-brand-ink disabled:opacity-50"
+            >
+              {command}
+            </button>
           ))}
         </div>
-        {ready && (
-          <div className="mt-1 flex items-center gap-2">
-            <span aria-hidden="true" className="text-brand-ink">
-              ❯
-            </span>
-            <input
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              className="flex-1 bg-transparent text-foreground caret-brand outline-none placeholder:text-muted-foreground/60"
-              placeholder="help"
-              aria-label="Terminal input"
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-            />
-          </div>
-        )}
       </div>
-      {/* Its own click handling: tapping a command must not focus the prompt, which opens the phone keyboard. */}
-      <div
-        role="group"
-        aria-label="Quick commands"
-        onClick={(e) => e.stopPropagation()}
-        className="flex flex-wrap gap-2 border-t border-border bg-subtle px-4 py-3"
-      >
-        {QUICK_COMMANDS.map((command) => (
-          <button
-            key={command}
-            type="button"
-            disabled={!ready}
-            onClick={() => runCommand(command)}
-            className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors duration-200 hover:border-brand/40 hover:text-brand-ink disabled:opacity-50"
-          >
-            {command}
-          </button>
-        ))}
-      </div>
-    </motion.div>
+    </Reveal>
   )
 }

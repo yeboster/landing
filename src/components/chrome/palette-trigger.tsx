@@ -1,18 +1,23 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { Search } from 'lucide-react'
+import { clsx } from 'clsx'
 
 import { openCommandPalette } from '@/components/command-palette-store'
-import { cn } from '@/lib/utils'
 
-/** "⌘" on Apple platforms, "Ctrl" elsewhere. Starts as ⌘ so server and client markup match. */
-export function useModifierKey() {
-  const [mod, setMod] = useState('⌘')
-  useEffect(() => {
-    if (!/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent)) setMod('Ctrl')
-  }, [])
-  return mod
+/**
+ * "⌘ K" on Apple platforms, "Ctrl K" elsewhere. Both are in the markup and the
+ * `ctrl-key` class, set before first paint in layout.tsx, picks one: swapping
+ * the text after hydration nudged the navigation sideways.
+ */
+function Shortcut() {
+  return (
+    // One element, or a flex parent would swallow the space.
+    <span>
+      <span className="[.ctrl-key_&]:hidden">⌘</span>
+      <span className="hidden [.ctrl-key_&]:inline">Ctrl</span> K
+    </span>
+  )
 }
 
 type PaletteTriggerProps = {
@@ -23,8 +28,6 @@ type PaletteTriggerProps = {
 
 /** Opens the ⌘K command palette. */
 export function PaletteTrigger({ variant = 'field', className }: PaletteTriggerProps) {
-  const mod = useModifierKey()
-
   if (variant === 'icon') {
     return (
       <button
@@ -32,7 +35,7 @@ export function PaletteTrigger({ variant = 'field', className }: PaletteTriggerP
         onClick={() => openCommandPalette()}
         aria-label="Search the site"
         aria-haspopup="dialog"
-        className={cn(
+        className={clsx(
           'inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground',
           className
         )}
@@ -48,7 +51,7 @@ export function PaletteTrigger({ variant = 'field', className }: PaletteTriggerP
       onClick={() => openCommandPalette()}
       aria-haspopup="dialog"
       aria-keyshortcuts="Meta+K Control+K"
-      className={cn(
+      className={clsx(
         'group inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card/60 pl-3 pr-1.5 text-sm text-muted-foreground transition-colors duration-200 hover:border-foreground/20 hover:text-foreground',
         className
       )}
@@ -58,7 +61,7 @@ export function PaletteTrigger({ variant = 'field', className }: PaletteTriggerP
       <span className="sr-only lg:hidden">Search</span>
       <kbd className="ml-1 lg:ml-2 inline-flex h-6 items-center rounded-full border border-border bg-muted px-2 font-mono text-[10px] font-medium text-muted-foreground transition-colors group-hover:text-foreground">
         <span className="sr-only">Shortcut: </span>
-        {mod} K
+        <Shortcut />
       </kbd>
     </button>
   )
@@ -66,16 +69,17 @@ export function PaletteTrigger({ variant = 'field', className }: PaletteTriggerP
 
 /** Inline "press ⌘K" hint that also opens the palette when clicked. */
 export function PaletteHint({ className, children }: { className?: string; children?: React.ReactNode }) {
-  const mod = useModifierKey()
   return (
     <button
       type="button"
       onClick={() => openCommandPalette()}
       aria-haspopup="dialog"
-      className={cn('inline-flex items-center gap-1.5 transition-colors hover:text-foreground', className)}
+      className={clsx('inline-flex items-center gap-1.5 transition-colors hover:text-foreground', className)}
     >
       {children ?? 'press'}
-      <kbd className="rounded border border-border bg-muted/60 px-1.5 py-px font-mono text-[11px]">{mod} K</kbd>
+      <kbd className="rounded border border-border bg-muted/60 px-1.5 py-px font-mono text-[11px]">
+        <Shortcut />
+      </kbd>
       to search
     </button>
   )

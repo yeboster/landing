@@ -2,42 +2,43 @@ import { ArrowRight } from 'lucide-react'
 
 import { AvailabilityBadge } from '@/components/availability-badge'
 import { RevealGroup, RevealItem } from '@/components/motion/reveal'
-import { ButtonLink } from '@/components/ui/button'
+import { buttonClasses, ButtonLink } from '@/components/ui/button'
 import { Eyebrow } from '@/components/ui/eyebrow'
 import { site } from '@/lib/site'
 
 import { HeroGlow } from './hero-glow'
 import { PrintButton } from './print-button'
 
+const city = site.location.split(',')[0]
+
 const facts = [
-  { label: 'Currently', value: `${site.role}, ${site.company}` },
   { label: 'Based in', value: `${site.location} (${site.timezone})` },
   { label: 'Replies within', value: site.responseTime },
 ]
 
 export function AboutHero() {
   return (
-    <section data-print="hide" aria-labelledby="about-title" className="relative overflow-hidden pb-14 pt-32 md:pb-20 md:pt-40">
+    <section aria-labelledby="about-title" className="relative overflow-hidden pb-10 pt-28 md:pb-20 md:pt-40">
       <HeroGlow />
 
-      <div className="container relative grid gap-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-end lg:gap-16">
+      <div className="container relative grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-end lg:gap-16">
         <RevealGroup immediate interval={0.06} className="max-w-2xl">
           <RevealItem>
             <Eyebrow>About</Eyebrow>
           </RevealItem>
           <RevealItem as="h1" id="about-title" className="mt-6 text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl">
-            Developer, tinkerer, lifelong <em className="font-serif font-normal italic text-brand-ink">learner</em>.
+            Rails developer building <span className="whitespace-nowrap">anti-fraud</span> and <em className="font-serif font-normal italic text-brand-ink">AI</em> systems.
           </RevealItem>
           <RevealItem as="p" className="mt-6 text-lg leading-relaxed text-muted-foreground md:text-xl">
-            I&apos;m {site.person}, a {site.role.toLowerCase()} at {site.company}. {site.pitch} Outside work I keep
-            building: a GitOps home cluster, AI automation agents, and this site.
+            I&apos;m {site.person}, a {site.role.toLowerCase()} at {site.company} in {city}. I designed TrustAI, the LLM
+            framework behind our AI features. My first Rails job was in 2018.
           </RevealItem>
           <RevealItem className="mt-8 flex flex-wrap items-center gap-3">
             <ButtonLink href="/contact" variant="primary">
               Get in touch
               <ArrowRight aria-hidden className="transition-transform group-hover/button:translate-x-0.5" />
             </ButtonLink>
-            <PrintButton />
+            <PrintButton className={buttonClasses({ variant: 'secondary' })} />
             <ButtonLink href={site.socials.linkedin} variant="ghost">
               LinkedIn
             </ButtonLink>

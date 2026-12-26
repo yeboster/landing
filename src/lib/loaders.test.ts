@@ -77,6 +77,28 @@ describe('content loaders', () => {
     expect(() => getCaseStudies()).toThrow(/b\.md.*title/)
   })
 
+  it('reads `updated`, and refuses one that is not a date on or after `date`', async () => {
+    const post = (updated: string) => ({ 'writing/a.md': file('A', '2026-01-02', `updated: ${updated}\n`) })
+    expect((await load(post('2026-03-01'))).getPosts()[0].updated).toBe('2026-03-01')
+    for (const updated of ['soon', '2026-01-01', 'true']) {
+      const { getPosts } = await load(post(updated))
+      expect(() => getPosts()).toThrow(/a\.md.*updated/)
+    }
+  })
+
+  it('reads a case study summary whole or not at all', async () => {
+    const summary = 'problem: P: one\napproach: A\nresult: R\n'
+    const { getCaseStudies, getCaseStudy } = await load({
+      'projects/a.md': file('A', '2026-01-01', summary),
+      'projects/b.md': file('B', '2026-01-01'),
+    })
+    expect(getCaseStudy('a')?.summary).toEqual({ problem: 'P: one', approach: 'A', result: 'R' })
+    expect(getCaseStudies()[1]).not.toHaveProperty('summary')
+
+    const partial = await load({ 'projects/b.md': file('B', '2026-01-01', 'problem: P\n') })
+    expect(() => partial.getCaseStudies()).toThrow(/b\.md.*approach/)
+  })
+
   it('treats a missing directory as an empty section', async () => {
     rmSync(join(root, 'src/content/writing'), { recursive: true })
     const { getPosts } = await load({})

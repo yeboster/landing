@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, Instrument_Serif, JetBrains_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme-provider'
-import { MotionProvider } from '@/components/motion-provider'
 import { ScrollProgress } from '@/components/scroll-progress'
 import { CommandPaletteHost } from '@/components/command-palette-host'
 import { Cursor } from '@/components/cursor'
@@ -9,7 +8,7 @@ import { KonamiMatrix } from '@/components/konami-matrix'
 import { Footer } from './footer'
 import Navbar from './navbar'
 import { getPosts } from '@/lib/writing'
-import { defaultTitle, feedAlternates, site, siteUrl } from '@/lib/site'
+import { defaultTitle, feedAlternates, personId, site, siteUrl } from '@/lib/site'
 import './globals.css'
 
 const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
@@ -50,6 +49,7 @@ export const viewport: Viewport = {
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
+  '@id': personId,
   name: site.person,
   alternateName: site.name,
   url: siteUrl,
@@ -66,34 +66,25 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const posts = getPosts()
 
   return (
-    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: `(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')})()` }} />
+        {/* Before first paint: the theme, and which modifier key the search shortcut shows. */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){var c=document.documentElement.classList,t;try{t=localStorage.getItem('theme')}catch(e){}if(t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches))c.add('dark');if(!/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent))c.add('ctrl-key')})()` }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
-        {/*
-          Entrance animations start elements at `opacity: 0` and rely on JS to
-          reveal them. Without JS that would hide most of the page, so the
-          safety net lives here, in the one place no renderer can skip.
-        */}
-        <noscript>
-          <style>{`[style*="opacity:0;"],[style*="opacity: 0;"]{opacity:1!important;transform:none!important;filter:none!important}`}</style>
-        </noscript>
       </head>
       <body className="font-sans">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-lg">Skip to content</a>
         <ThemeProvider>
-          <MotionProvider>
-            <ScrollProgress />
-            <Cursor />
-            <CommandPaletteHost posts={posts} />
-            <KonamiMatrix />
-            <div className="flex min-h-screen flex-col bg-background text-foreground transition-colors duration-300">
-              <Navbar hasPosts={posts.length > 0} />
-              <div id="main-content" tabIndex={-1} className="h-16" data-print="hide" />
-              {children}
-            </div>
-            <Footer />
-          </MotionProvider>
+          <ScrollProgress />
+          <Cursor />
+          <CommandPaletteHost posts={posts} />
+          <KonamiMatrix />
+          <div className="flex min-h-screen flex-col bg-background text-foreground transition-colors duration-300">
+            <Navbar hasPosts={posts.length > 0} />
+            <div id="main-content" tabIndex={-1} className="h-16" data-print="hide" />
+            {children}
+          </div>
+          <Footer />
         </ThemeProvider>
         <div className="grain" aria-hidden="true" />
       </body>

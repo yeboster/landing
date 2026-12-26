@@ -7,7 +7,7 @@ import { site } from '@/lib/site'
 
 export function AboutCta() {
   return (
-    <Section tone="subtle" data-print="hide" aria-labelledby="about-cta-title">
+    <Section tone="subtle" aria-labelledby="about-cta-title">
       <Reveal className="flex flex-col items-start gap-8 md:flex-row md:items-end md:justify-between">
         <div className="max-w-xl">
           <h2 id="about-cta-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">

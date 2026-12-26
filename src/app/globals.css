@@ -54,6 +54,7 @@
 
   body {
     @apply bg-background text-foreground;
+    padding-right: var(--scrollbar-gap, 0px); /* Set by scroll-lock.ts. */
   }
 
   h1,
@@ -103,7 +104,7 @@
 }
 
 /*
- * Above-the-fold entrances. CSS rather than Motion: they start with the first
+ * Above-the-fold entrances. CSS rather than JavaScript: they start with the first
  * paint, so a headline never waits for JavaScript to become visible. Filled
  * backwards only, so nothing keeps a transform once it has arrived.
  */
@@ -128,6 +129,66 @@
 .enter-group > :nth-child(4) { --enter-index: 3; }
 .enter-group > :nth-child(n + 5) { --enter-index: 4; }
 
+/* A page reached by client navigation (page-transition.tsx). */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.page-enter {
+  animation: page-enter 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Waiting to scroll into view. Only ever set by reveal-on-scroll.tsx, which
+   also plays the entrance, so without JavaScript nothing is hidden. */
+[data-reveal='hidden'] {
+  opacity: 0;
+}
+
+/*
+ * Overlays that mount and unmount (mobile menu, command palette). They enter
+ * from `--pop-from` through @starting-style and leave the same way once marked
+ * `data-closing`; use-presence.ts keeps them mounted meanwhile. Transitions, so
+ * reopening halfway out turns around instead of starting over.
+ */
+.pop {
+  transition: opacity var(--pop-ms) cubic-bezier(0.16, 1, 0.3, 1), transform var(--pop-ms) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pop[data-closing] {
+  opacity: 0;
+  transform: var(--pop-from, none);
+}
+
+@starting-style {
+  .pop {
+    opacity: 0;
+    transform: var(--pop-from, none);
+  }
+}
+
+/* A line that draws itself as its container scrolls past (career timeline).
+   Browsers without scroll timelines, and visitors who asked for less motion,
+   get it fully drawn. */
+@keyframes scroll-draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-draw {
+      animation: scroll-draw linear both;
+      animation-timeline: view();
+      /* From the container's top at 75% of the viewport to its end at 60%. */
+      animation-range: cover 25vh cover calc(100% - 60vh);
+    }
+  }
+}
+
 /* Hero glow blobs. */
 @keyframes aurora {
   0%,
@@ -141,25 +202,6 @@
 
 .aurora {
   animation: aurora 16s ease-in-out infinite;
-}
-
-/* The track holds exactly two copies, so -50% is one copy and the loop is
-   seamless. 84s is 28s per copy-length: the copy repeats the list three times
-   to outrun wide viewports, so the duration scales with it to hold the same
-   ~34px/s travel the strip always had. */
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.marquee-track {
-  animation: marquee 84s linear infinite;
-}
-
-.marquee:hover .marquee-track,
-.marquee[data-paused] .marquee-track {
-  animation-play-state: paused;
 }
 
 /* Film grain. The layer is only 20% larger than the viewport (the jitter
@@ -218,24 +260,19 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 
   .grain,
   .enter,
-  .enter-group > * {
+  .enter-group > *,
+  .page-enter {
     animation: none !important;
   }
 
-  /* Motion animates through JS, so the CSS overrides above never reach the
-     page-level entrance variants. Those set `opacity:0;` inline and rely on a
-     JS tween to bring content back, which leaves reduced-motion visitors
-     looking at blank sections. Pin them to their resting state instead.
-     The selector includes the trailing semicolon so `opacity:0.5;` is left alone. */
-  [style*='opacity:0;'],
-  [style*='opacity: 0;'] {
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
+  /* For a preference switched on mid-visit; reveals start none otherwise. */
+  [data-reveal='hidden'] {
+    opacity: 1;
   }
 }
 
@@ -247,6 +284,11 @@
 @media print {
   @page {
     margin: 16mm;
+  }
+
+  /* The dark theme's canvas would print as a near-black page under black text. */
+  html {
+    color-scheme: light !important;
   }
 
   * {
@@ -275,12 +317,9 @@
     animation: none !important;
   }
 
-  /* Entrance animations leave `opacity:0` inline on anything never scrolled
-     into view, which would print as blank sections. */
-  [style*='opacity:0;'],
-  [style*='opacity: 0;'] {
-    opacity: 1 !important;
-    transform: none !important;
+  /* Sections never scrolled into view would print blank. */
+  [data-reveal='hidden'] {
+    opacity: 1;
   }
 
   /* On screen a hero slides under the transparent navbar; paper has no navbar. */

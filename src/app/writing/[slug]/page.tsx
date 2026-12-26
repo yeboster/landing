@@ -5,7 +5,7 @@ import { PostFooter } from '@/components/writing/post-footer'
 import { PostHeader } from '@/components/writing/post-header'
 import { TableOfContents, TableOfContentsDisclosure, TOC_MIN_HEADINGS } from '@/components/writing/table-of-contents'
 import { headings, Markdown } from '@/lib/markdown'
-import { articleJsonLd, articleMetadata } from '@/lib/metadata'
+import { articleJsonLd, articleMetadata, breadcrumbJsonLd } from '@/lib/metadata'
 import { getPost, getPosts } from '@/lib/writing'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -28,11 +28,16 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound()
 
   const outline = headings(post.content)
+  const path = `/writing/${slug}`
   const toc = outline.length >= TOC_MIN_HEADINGS ? outline : null
 
   return (
     <main className="flex-1">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJsonLd('BlogPosting', { ...post, path: `/writing/${slug}` }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJsonLd('BlogPosting', { ...post, path }) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd([{ name: 'Writing', path: '/writing' }, { name: post.title, path }]) }}
+      />
       <div className="container pb-24 pt-12 md:pb-32 md:pt-20">
         {/* Three columns on wide screens keep the article centred with the outline beside it. */}
         <div className="mx-auto max-w-2xl xl:grid xl:max-w-none xl:grid-cols-[minmax(0,1fr)_minmax(0,42rem)_minmax(0,1fr)] xl:gap-12">

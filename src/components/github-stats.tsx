@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { animate, useInView } from 'motion/react'
 import { ArrowUpRight, FolderGit2, Star, Users } from 'lucide-react'
 
+import { onceInView } from '@/components/in-view'
 import { timeoutSignal } from '@/components/timeout-signal'
 import { useReducedMotion } from '@/components/use-reduced-motion'
 import { site } from '@/lib/site'
@@ -25,8 +25,10 @@ const STATS = [
 export function GithubStats() {
   const [state, setState] = useState<State>({ status: 'loading' })
   const ref = useRef<HTMLDListElement>(null)
-  const inView = useInView(ref, { once: true })
+  const [inView, setInView] = useState(false)
   const reduce = useReducedMotion()
+
+  useEffect(() => (ref.current ? onceInView(ref.current, () => setInView(true)) : undefined), [])
 
   useEffect(() => {
     let active = true
@@ -93,6 +95,8 @@ export function GithubStats() {
   )
 }
 
+const COUNT_MS = 1200
+
 function Count({ value, animate: shouldAnimate }: { value: number; animate: boolean }) {
   const [display, setDisplay] = useState(shouldAnimate ? 0 : value)
 
@@ -101,12 +105,15 @@ function Count({ value, animate: shouldAnimate }: { value: number; animate: bool
       setDisplay(value)
       return
     }
-    const controls = animate(0, value, {
-      duration: 1.2,
-      ease: 'easeOut',
-      onUpdate: (latest) => setDisplay(Math.round(latest)),
+    let start = 0
+    let frame = requestAnimationFrame(function step(now) {
+      start ||= now
+      const progress = Math.min(1, (now - start) / COUNT_MS)
+      // Ease out: fast at first, slowing into the final number.
+      setDisplay(Math.round(value * (1 - (1 - progress) ** 2)))
+      if (progress < 1) frame = requestAnimationFrame(step)
     })
-    return () => controls.stop()
+    return () => cancelAnimationFrame(frame)
   }, [shouldAnimate, value])
 
   return <>{display}</>

@@ -8,9 +8,9 @@ The dynamic `/writing/[slug]` route segment. It renders one blog post from a Mar
 
 - `[page.tsx:generateStaticParams]` - returns `{ slug }` for each entry from `getPosts()`.
 - `[page.tsx:generateMetadata]` - `async ({ params }) => Metadata`. Returns `articleMetadata` (`src/lib/metadata.ts`) for `/writing/${slug}`: canonical, feed link, article `openGraph` and `twitter`.
-- `[page.tsx:PostPage]` - default export, `async`. Renders a `<script type="application/ld+json">`, `PostHeader`, an optional `TableOfContentsDisclosure` and `TableOfContents`, `Markdown source={post.content}` and `PostFooter`.
+- `[page.tsx:PostPage]` - default export, `async`. Renders two `<script type="application/ld+json">` (the post and its `breadcrumbJsonLd`), `PostHeader`, an optional `TableOfContentsDisclosure` and `TableOfContents`, `Markdown source={post.content}` and `PostFooter`.
 - `[opengraph-image.tsx:generateStaticParams]` - same slug list as the page, from `getPosts()`.
-- `[opengraph-image.tsx:Image]` - default export, `async`. Calls `ogImage({ title: post?.title ?? 'Writing', subtitle: post?.description || undefined })`.
+- `[opengraph-image.tsx:Image]` - default export, `async`. Calls `ogImage({ title: post?.title ?? 'Writing', subtitle: post?.description || undefined, eyebrow })`.
 - `[opengraph-image.tsx:alt]`, `[opengraph-image.tsx:size]`, `[opengraph-image.tsx:contentType]` - `alt` is `'Writing — bon.so'`. `size` and `contentType` are re-exported from `@/lib/og`.
 
 ## Invariants

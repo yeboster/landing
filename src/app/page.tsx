@@ -1,12 +1,11 @@
 import type { Metadata } from 'next'
 
+import { AfterHours } from '@/components/home/after-hours'
 import { ClosingCta } from '@/components/home/closing-cta'
 import { Hero } from '@/components/home/hero'
 import { Highlights } from '@/components/home/highlights'
-import { NowAndOss } from '@/components/home/now-and-oss'
 import { SelectedWork } from '@/components/home/selected-work'
-import { TechBand } from '@/components/home/tech-band'
-import { TerminalSection } from '@/components/home/terminal-section'
+import { websiteJsonLd } from '@/lib/metadata'
 import { caseStudySlugs } from '@/lib/projects'
 import { defaultTitle, feedAlternates, site } from '@/lib/site'
 
@@ -16,16 +15,15 @@ export const metadata: Metadata = {
   alternates: { canonical: site.siteUrl, types: feedAlternates },
 }
 
-/** Evidence comes early: the facts band and selected work sit right under the hero. */
+/** Evidence comes early: what I can be hired for and selected work sit right under the hero. */
 export default function HomePage() {
   return (
     <main className="-mt-16 flex-1 overflow-hidden">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: websiteJsonLd() }} />
       <Hero />
       <Highlights />
       <SelectedWork caseStudies={caseStudySlugs()} />
-      <TechBand />
-      <NowAndOss />
-      <TerminalSection />
+      <AfterHours />
       <ClosingCta />
     </main>
   )

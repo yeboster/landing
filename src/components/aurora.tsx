@@ -1,10 +1,10 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { motion, useMotionValue, useSpring } from 'motion/react'
+import { clsx } from 'clsx'
 
+import { createSpring } from '@/components/spring'
 import { useReducedMotion } from '@/components/use-reduced-motion'
-import { cn } from '@/lib/utils'
 
 interface AuroraProps {
   /** Maximum parallax offset per axis, in px. Defaults to 12. */
@@ -44,15 +44,15 @@ function Glow() {
 export function Aurora({ maxOffset = 12, className }: AuroraProps) {
   const reduce = useReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
-  const mx = useMotionValue(0)
-  const my = useMotionValue(0)
-  const x = useSpring(mx, { stiffness: 50, damping: 16, mass: 0.6 })
-  const y = useSpring(my, { stiffness: 50, damping: 16, mass: 0.6 })
+  const layerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const host = ref.current?.parentElement
     if (reduce || !host || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
 
+    const spring = createSpring(2, { stiffness: 50, damping: 16, mass: 0.6 }, ([x, y]) => {
+      if (layerRef.current) layerRef.current.style.transform = x || y ? `translate3d(${x}px, ${y}px, 0)` : ''
+    })
     let frame = 0
     const onMove = (e: PointerEvent) => {
       if (frame) return
@@ -60,32 +60,34 @@ export function Aurora({ maxOffset = 12, className }: AuroraProps) {
       frame = requestAnimationFrame(() => {
         frame = 0
         const r = host.getBoundingClientRect()
-        mx.set(((e.clientX - r.left) / r.width - 0.5) * maxOffset)
-        my.set(((e.clientY - r.top) / r.height - 0.5) * maxOffset)
+        spring.to(((e.clientX - r.left) / r.width - 0.5) * maxOffset, ((e.clientY - r.top) / r.height - 0.5) * maxOffset)
       })
     }
     const onLeave = () => {
-      mx.set(0)
-      my.set(0)
+      // A move still waiting for its frame would pull the glow back out.
+      cancelAnimationFrame(frame)
+      frame = 0
+      spring.to(0, 0)
     }
     host.addEventListener('pointermove', onMove, { passive: true })
     host.addEventListener('pointerleave', onLeave)
     return () => {
       cancelAnimationFrame(frame)
+      spring.jump(0, 0)
       host.removeEventListener('pointermove', onMove)
       host.removeEventListener('pointerleave', onLeave)
     }
-  }, [reduce, maxOffset, mx, my])
+  }, [reduce, maxOffset])
 
   return (
-    <div ref={ref} aria-hidden="true" className={cn(
+    <div ref={ref} aria-hidden="true" className={clsx(
         // Faded out before the bottom edge, so the glow never ends in a hard line.
         'pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_bottom,black_45%,transparent)]',
         className
       )}>
-      <motion.div style={{ x, y }} className="absolute inset-0">
+      <div ref={layerRef} className="absolute inset-0">
         <Glow />
-      </motion.div>
+      </div>
     </div>
   )
 }

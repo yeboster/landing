@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { feedAlternates, site, siteUrl } from './site'
+import { feedAlternates, personId, site, siteUrl } from './site'
 
 type Page = {
   /** Site-relative, with a leading slash. */
@@ -9,7 +9,7 @@ type Page = {
   description: string
 }
 
-type Article = Page & { date: string; tags: string[] }
+type Article = Page & { date: string; updated?: string; tags: string[] }
 
 /**
  * Metadata for any page but the homepage.
@@ -33,26 +33,57 @@ export function pageMetadata({ path, title, description }: Page): Metadata {
 }
 
 /** The same for a post or case study, whose title stands on its own when shared. */
-export function articleMetadata({ date, tags, ...page }: Article): Metadata {
+export function articleMetadata({ date, updated, tags, ...page }: Article): Metadata {
   const base = pageMetadata(page)
   return {
     ...base,
-    openGraph: { ...base.openGraph, type: 'article', title: page.title, publishedTime: date, tags },
+    openGraph: { ...base.openGraph, type: 'article', title: page.title, publishedTime: date, ...(updated && { modifiedTime: updated }), tags },
     twitter: { ...base.twitter, title: page.title },
   }
 }
 
 /** JSON-LD for a post or case study, ready for a `<script type="application/ld+json">`. */
-export function articleJsonLd(type: 'BlogPosting' | 'Article', { path, title, description, date }: Omit<Article, 'tags'>) {
-  const schema = {
-    '@context': 'https://schema.org',
+export function articleJsonLd(type: 'BlogPosting' | 'Article', { path, title, description, date, updated }: Omit<Article, 'tags'>) {
+  return serialize({
     '@type': type,
     headline: title,
     description,
     datePublished: date,
-    author: { '@type': 'Person', name: site.person, url: siteUrl },
+    ...(updated && { dateModified: updated }),
+    // The route's own opengraph-image, without the cache-busting query Next adds in the meta tags.
+    image: `${siteUrl}${path}/opengraph-image`,
+    author: { '@type': 'Person', '@id': personId, name: site.person, url: siteUrl },
     mainEntityOfPage: `${siteUrl}${path}`,
-  }
-  // `<` escaped so a title containing `</script>` can't close the tag early.
-  return JSON.stringify(schema).replace(/</g, '\\u003c')
+  })
+}
+
+/**
+ * JSON-LD for where a page sits, so results show "bon.so › Work › Meta Names"
+ * instead of the raw path. The homepage leads and is added here.
+ */
+export function breadcrumbJsonLd(trail: { name: string; path: string }[]) {
+  return serialize({
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Home', path: '' }, ...trail].map(({ name, path }, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: `${siteUrl}${path}`,
+    })),
+  })
+}
+
+/** JSON-LD for the homepage: the name search results show for the site. */
+export const websiteJsonLd = () =>
+  serialize({
+    '@type': 'WebSite',
+    name: site.person,
+    alternateName: [site.name, new URL(siteUrl).host],
+    url: siteUrl,
+    publisher: { '@id': personId },
+  })
+
+/** `<` escaped so a title containing `</script>` can't close the tag early. */
+function serialize(schema: object) {
+  return JSON.stringify({ '@context': 'https://schema.org', ...schema }).replace(/</g, '\\u003c')
 }

@@ -58,6 +58,9 @@ export const site = {
   },
 } as const
 
+/** Names the Person in structured data, so every page's author is the same one. */
+export const personId = `${siteUrl}/#person`
+
 /** Title used when a page does not set its own. */
 export const defaultTitle = `${site.person} — ${site.role}`
 

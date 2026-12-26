@@ -2,14 +2,15 @@
 
 import { Printer } from 'lucide-react'
 
-import { Button } from '@/components/ui/button'
-
-/** The About page prints as a CV; this opens the browser's print dialog. */
-export function PrintButton() {
+/**
+ * The About page prints as a CV; this opens the browser's print dialog. The
+ * button classes come from the server, which keeps their merging code out of the page's JavaScript.
+ */
+export function PrintButton({ className }: { className: string }) {
   return (
-    <Button type="button" variant="secondary" onClick={() => window.print()}>
+    <button type="button" className={className} onClick={() => window.print()}>
       <Printer aria-hidden />
       Save résumé as PDF
-    </Button>
+    </button>
   )
 }

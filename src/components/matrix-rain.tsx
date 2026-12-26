@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { useReducedMotion } from '@/components/use-reduced-motion'
+import { lockScroll } from './scroll-lock'
 
 const AUTO_DISMISS_MS = 12000
 const FRAME_INTERVAL_MS = 1000 / 24
@@ -26,9 +27,15 @@ export function MatrixRain({ onDismiss }: { onDismiss: () => void }) {
   useEffect(() => {
     const previousFocus = document.activeElement as HTMLElement | null
     exitRef.current?.focus({ preventScroll: true })
+    const unlock = lockScroll()
 
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') onDismiss()
+      // The exit button is the only tab stop: keep focus off the page behind.
+      if (e.key === 'Tab') {
+        e.preventDefault()
+        exitRef.current?.focus({ preventScroll: true })
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     const dismissTimer = setTimeout(onDismiss, AUTO_DISMISS_MS)
@@ -37,6 +44,7 @@ export function MatrixRain({ onDismiss }: { onDismiss: () => void }) {
       window.removeEventListener('keydown', onKeyDown)
       clearTimeout(dismissTimer)
       clearTimeout(hintTimer)
+      unlock()
       previousFocus?.focus?.({ preventScroll: true })
     }
   }, [onDismiss])

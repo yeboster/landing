@@ -1,6 +1,6 @@
 # Yeboster Landing
 
-The personal landing site for Yeboster, built with Next.js 15, React 19, TypeScript, Tailwind CSS 3.4, Motion, and Lucide icons.
+The personal landing site for Yeboster, built with Next.js 15, React 19, TypeScript, Tailwind CSS 3.4, and Lucide icons.
 
 ## System Overview
 
@@ -17,7 +17,7 @@ sends messages from the browser straight to FormSubmit.
 ## Local Interface & Invariants
 
 - `next.config.js` (`nextConfig`): `reactStrictMode: true`, `poweredByHeader: false`,
-  `experimental.optimizePackageImports: ['lucide-react', 'motion']`. `headers()` applies
+  `experimental.optimizePackageImports: ['lucide-react']`. `headers()` applies
   to `/:path*`: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`,
   `Permissions-Policy`, `Strict-Transport-Security` and a `Content-Security-Policy` with
   `base-uri`, `form-action 'self'`, `frame-ancestors 'none'`, `object-src 'none'` and
@@ -66,9 +66,9 @@ sends messages from the browser straight to FormSubmit.
   `src/app/layout.tsx` sets it before hydration from `localStorage.theme` or
   `prefers-color-scheme`.
 - Above the fold, entrances are CSS (`.enter` in `src/app/globals.css`) so content shows with
-  the first paint. Scroll-in entrances start at inline `opacity: 0`: a `<noscript>` style in
-  `src/app/layout.tsx` and a `prefers-reduced-motion` rule in `src/app/globals.css` keep
-  the content visible.
+  the first paint. Scroll-in entrances (`src/components/motion/reveal-on-scroll.tsx`) are sent
+  visible by the server; the browser hides only what is still below the fold, so without
+  JavaScript, with reduced motion and on paper nothing is hidden. There is no animation library.
 - Markdown is rendered to React elements without `dangerouslySetInnerHTML`. Link and
   image URLs are filtered by `safeHref` / `safeSrc` in `src/lib/markdown.tsx`.
 
@@ -125,7 +125,7 @@ Deployed on Vercel. The `main` branch is connected for automatic production depl
 - `src/components/ui/` — primitives: `Button`/`ButtonLink`, `Card`, `Eyebrow`,
   `Section`/`SectionHeader`, `Logo`
 - `src/components/motion/` — `<Reveal>` / `<RevealGroup>` entrance wrappers usable from
-  Server Components; variants and timings live in `src/lib/motion.ts`
+  Server Components; starting points and timings live in `src/lib/motion.ts`
 - `src/components/*.tsx` — shared interaction islands (aurora, split text, tilt card,
   command palette, cursor, terminal…)
 - `src/content/*.ts` — typed page content (about timeline, /now)
@@ -150,8 +150,4 @@ and `font-serif` (Instrument Serif, for one emphasised word per heading at most)
 
 - **Never invent a number.** A claim on this site should survive being asked about in an
   interview. If a metric is unknown, describe the outcome qualitatively instead.
-- Scroll-in entrances set `opacity: 0` inline and rely on JS to reveal content. Two safety
-  nets keep the page readable anyway: a `<noscript>` style block in `src/app/layout.tsx`,
-  and a rule in `src/app/globals.css` that pins those elements visible under
-  `prefers-reduced-motion`.
 - Verify with `pnpm verify` before pushing.

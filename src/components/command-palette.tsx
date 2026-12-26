@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { AnimatePresence, motion } from 'motion/react'
 import {
   ArrowRight,
   Briefcase,
@@ -24,12 +23,12 @@ import {
   X,
   Zap,
 } from 'lucide-react'
+import { clsx } from 'clsx'
 
+import { usePresence } from '@/components/use-presence'
 import { useReducedMotion } from '@/components/use-reduced-motion'
 import type { PostMeta } from '@/lib/post'
-import { ease } from '@/lib/motion'
 import { site } from '@/lib/site'
-import { cn } from '@/lib/utils'
 import { closeCommandPalette, usePaletteOpen } from './command-palette-store'
 import { copyText } from './copy-text'
 import { lockScroll } from './scroll-lock'
@@ -49,6 +48,9 @@ interface Action {
   external?: boolean
 }
 
+/** Fade in and out. */
+const FADE_MS = 180
+
 const GROUP_ORDER: Group[] = ['Pages', 'Writing', 'Actions', 'Elsewhere']
 
 function openExternal(url: string) {
@@ -65,6 +67,7 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
   const router = useRouter()
   const { theme, toggleTheme } = useTheme()
   const reduce = useReducedMotion()
+  const present = usePresence(open, reduce ? 0 : FADE_MS)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const [copied, setCopied] = useState(false)
@@ -75,12 +78,13 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
   const optionId = (id: string) => `${uid}-${id}`
 
   // Start fresh next time, however it was closed (⌘K closes it from the host).
+  // Once it has faded out: the full list must not flash back in on the way.
   useEffect(() => {
-    if (open) return
+    if (present) return
     setQuery('')
     setActiveIndex(0)
     setCopied(false)
-  }, [open])
+  }, [present])
 
   useEffect(() => () => clearTimeout(copiedTimer.current), [])
 
@@ -201,131 +205,127 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
     return unlock
   }, [open])
 
-  const transition = { duration: reduce ? 0 : 0.18, ease }
+  if (!present) return null
+
+  const closing = open ? undefined : ''
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-[200] flex items-start justify-center bg-background/60 px-4 pt-[12vh] backdrop-blur-sm sm:pt-[16vh]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={transition}
-          onClick={closeCommandPalette}
-          data-print="hide"
-        >
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Command palette"
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-card shadow-lift ring-1 ring-foreground/5"
-            initial={{ opacity: 0, scale: 0.98, y: -6 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: -6 }}
-            transition={transition}
-            onClick={(e) => e.stopPropagation()}
+    <div
+      data-closing={closing}
+      // Inert while it fades out, so a stray click or Tab cannot land in it.
+      inert={!open}
+      className="pop fixed inset-0 z-[200] flex items-start justify-center bg-background/60 px-4 pt-[12vh] backdrop-blur-sm sm:pt-[16vh]"
+      style={{ '--pop-ms': `${FADE_MS}ms` } as React.CSSProperties}
+      onClick={closeCommandPalette}
+      data-print="hide"
+    >
+      <div
+        data-closing={closing}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
+        className="pop w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-card shadow-lift ring-1 ring-foreground/5"
+        style={{ '--pop-from': 'translateY(-6px) scale(0.98)' } as React.CSSProperties}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-3 border-b border-border px-4">
+          <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search pages, posts and actions…"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={active ? optionId(active.id) : undefined}
+            aria-label="Search the site"
+            autoComplete="off"
+            spellCheck={false}
+            className="h-14 w-full bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
+          />
+          {/* The only way out for a touch screen reader, which cannot reach the backdrop. */}
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={closeCommandPalette}
+            aria-label="Close search"
+            className="-mr-1.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground"
           >
-            <div className="flex items-center gap-3 border-b border-border px-4">
-              <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-              <input
-                ref={inputRef}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search pages, posts and actions…"
-                role="combobox"
-                aria-expanded="true"
-                aria-controls={listId}
-                aria-autocomplete="list"
-                aria-activedescendant={active ? optionId(active.id) : undefined}
-                aria-label="Search the site"
-                autoComplete="off"
-                spellCheck={false}
-                className="h-14 w-full bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
-              />
-              {/* The only way out for a touch screen reader, which cannot reach the backdrop. */}
-              <button
-                type="button"
-                tabIndex={-1}
-                onClick={closeCommandPalette}
-                aria-label="Close search"
-                className="-mr-1.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground"
-              >
-                <X aria-hidden="true" className="size-4 sm:hidden" />
-                <kbd aria-hidden="true" className="hidden rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] sm:inline">
-                  esc
-                </kbd>
-              </button>
-            </div>
+            <X aria-hidden="true" className="size-4 sm:hidden" />
+            <kbd aria-hidden="true" className="hidden rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+              esc
+            </kbd>
+          </button>
+        </div>
 
-            <div id={listId} role="listbox" aria-label="Results" className="max-h-[min(22rem,60vh)] overflow-y-auto overscroll-contain p-2">
-              {filtered.length === 0 && (
-                <p role="presentation" className="px-4 py-10 text-center text-sm text-muted-foreground">
-                  No results for “{query.trim()}”
-                </p>
-              )}
-              {groups.map(({ group, items }) => (
-                <div key={group} role="group" aria-labelledby={`${uid}-${group}`} className="pb-1 last:pb-0">
-                  <div
-                    id={`${uid}-${group}`}
-                    role="presentation"
-                    className="px-3 pb-1 pt-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
-                  >
-                    {group}
-                  </div>
-                  {items.map((action) => {
-                    const index = filtered.indexOf(action)
-                    const selected = index === activeIndex
-                    const Icon = action.icon
-                    return (
-                      <div
-                        key={action.id}
-                        id={optionId(action.id)}
-                        role="option"
-                        aria-selected={selected}
-                        // Keep focus in the input when an option is clicked.
-                        onMouseDown={(e) => e.preventDefault()}
-                        onMouseMove={() => !selected && setActiveIndex(index)}
-                        onClick={() => runAction(action)}
-                        className={cn(
-                          'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-150',
-                          selected ? 'bg-muted text-foreground' : 'text-muted-foreground'
-                        )}
-                      >
-                        <Icon aria-hidden="true" className={cn('size-4 shrink-0', selected && 'text-brand-ink')} />
-                        <span className="min-w-0 flex-1 truncate">{action.title}</span>
-                        {action.external && <span className="sr-only">(opens in a new tab)</span>}
-                        {selected && (
-                          <span aria-hidden="true" className="flex items-center gap-1 text-muted-foreground">
-                            {action.external ? <ArrowRight className="size-3.5 -rotate-45" /> : <CornerDownLeft className="size-3.5" />}
-                          </span>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-4 border-t border-border bg-subtle/60 px-4 py-2.5 font-mono text-[11px] text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <Kbd>↑</Kbd>
-                <Kbd>↓</Kbd>
-                navigate
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Kbd>↵</Kbd>
-                select
-              </span>
-              <span className="ml-auto hidden sm:inline">{site.name}</span>
-            </div>
-            <p className="sr-only" role="status" aria-live="polite">
-              {copied ? 'Email address copied to the clipboard' : filtered.length === 0 ? 'No results' : ''}
+        <div id={listId} role="listbox" aria-label="Results" className="max-h-[min(22rem,60vh)] overflow-y-auto overscroll-contain p-2">
+          {filtered.length === 0 && (
+            <p role="presentation" className="px-4 py-10 text-center text-sm text-muted-foreground">
+              No results for “{query.trim()}”
             </p>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          )}
+          {groups.map(({ group, items }) => (
+            <div key={group} role="group" aria-labelledby={`${uid}-${group}`} className="pb-1 last:pb-0">
+              <div
+                id={`${uid}-${group}`}
+                role="presentation"
+                className="px-3 pb-1 pt-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
+              >
+                {group}
+              </div>
+              {items.map((action) => {
+                const index = filtered.indexOf(action)
+                const selected = index === activeIndex
+                const Icon = action.icon
+                return (
+                  <div
+                    key={action.id}
+                    id={optionId(action.id)}
+                    role="option"
+                    aria-selected={selected}
+                    // Keep focus in the input when an option is clicked.
+                    onMouseDown={(e) => e.preventDefault()}
+                    onMouseMove={() => !selected && setActiveIndex(index)}
+                    onClick={() => runAction(action)}
+                    className={clsx(
+                      'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-150',
+                      selected ? 'bg-muted text-foreground' : 'text-muted-foreground'
+                    )}
+                  >
+                    <Icon aria-hidden="true" className={clsx('size-4 shrink-0', selected && 'text-brand-ink')} />
+                    <span className="min-w-0 flex-1 truncate">{action.title}</span>
+                    {action.external && <span className="sr-only">(opens in a new tab)</span>}
+                    {selected && (
+                      <span aria-hidden="true" className="flex items-center gap-1 text-muted-foreground">
+                        {action.external ? <ArrowRight className="size-3.5 -rotate-45" /> : <CornerDownLeft className="size-3.5" />}
+                      </span>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-4 border-t border-border bg-subtle/60 px-4 py-2.5 font-mono text-[11px] text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <Kbd>↑</Kbd>
+            <Kbd>↓</Kbd>
+            navigate
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Kbd>↵</Kbd>
+            select
+          </span>
+          <span className="ml-auto hidden sm:inline">{site.name}</span>
+        </div>
+        <p className="sr-only" role="status" aria-live="polite">
+          {copied ? 'Email address copied to the clipboard' : filtered.length === 0 ? 'No results' : ''}
+        </p>
+      </div>
+    </div>
   )
 }
 

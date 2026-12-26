@@ -28,9 +28,10 @@ const color = {
 }
 
 // Inlined at render time: satori cannot resolve site-relative URLs.
-const logo = `data:image/svg+xml;base64,${readFileSync(
-  join(process.cwd(), 'public/images/logo-light.svg'),
-).toString('base64')}`
+const inline = (file: string, type: string) =>
+  `data:${type};base64,${readFileSync(join(process.cwd(), 'public/images', file)).toString('base64')}`
+
+const logo = inline('logo-light.svg', 'image/svg+xml')
 
 /**
  * Inter, to match the live pages. Fetched once per build and cached; if the
@@ -66,7 +67,19 @@ async function loadFonts() {
 
 const domain = new URL(siteUrl).host
 
-export async function ogImage({ title, subtitle }: { title: string; subtitle?: string }) {
+type Card = {
+  title: string
+  subtitle?: string
+  /** Small label above the title, saying what kind of page this is. */
+  eyebrow?: string
+  /** A project's logo, on the same white tile as on the site. */
+  picture?: { file: string; type: 'image/png' | 'image/jpeg' }
+}
+
+/** Large for a name, smaller for a sentence, so a long title stays within three lines. */
+const titleSize = (title: string) => (title.length > 20 ? 68 : 92)
+
+export async function ogImage({ title, subtitle, eyebrow, picture }: Card) {
   fontsPromise ??= loadFonts()
   const fonts = await fontsPromise
   return new ImageResponse(
@@ -88,11 +101,11 @@ export async function ogImage({ title, subtitle }: { title: string; subtitle?: s
         <div
           style={{
             position: 'absolute',
-            top: -320,
-            right: -200,
-            width: 900,
-            height: 720,
-            borderRadius: '50%',
+            top: -400,
+            right: -240,
+            width: 960,
+            height: 960,
+            // 100% is the corner of the box, 70% just short of its sides: any further and the edge shows.
             background: `radial-gradient(circle, ${color.brand}59 0%, ${color.brand}00 70%)`,
           }}
         />
@@ -130,32 +143,53 @@ export async function ogImage({ title, subtitle }: { title: string; subtitle?: s
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div
-            style={{
-              fontSize: title.length > 32 ? 72 : 92,
-              fontWeight: 700,
-              color: color.foreground,
-              letterSpacing: -3,
-              lineHeight: 1.05,
-              display: 'flex',
-              maxWidth: 1000,
-            }}
-          >
-            {title}
-          </div>
-          {subtitle ? (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', maxWidth: picture ? 780 : 1000 }}>
+            {eyebrow ? (
+              <div style={{ marginBottom: 16, fontSize: 26, fontWeight: 700, color: color.brandInk, display: 'flex' }}>{eyebrow}</div>
+            ) : null}
             <div
               style={{
-                marginTop: 24,
-                fontSize: 30,
-                color: color.muted,
-                lineHeight: 1.4,
+                fontSize: titleSize(title),
+                fontWeight: 700,
+                color: color.foreground,
+                letterSpacing: -2.5,
+                lineHeight: 1.08,
                 display: 'flex',
-                maxWidth: 920,
+                textWrap: 'balance',
               }}
             >
-              {subtitle}
+              {title}
+            </div>
+            {subtitle ? (
+              <div
+                style={{
+                  marginTop: 22,
+                  fontSize: picture ? 28 : 32,
+                  color: color.muted,
+                  lineHeight: 1.4,
+                  display: 'flex',
+                  textWrap: 'balance',
+                }}
+              >
+                {subtitle}
+              </div>
+            ) : null}
+          </div>
+          {picture ? (
+            <div
+              style={{
+                width: 208,
+                height: 208,
+                borderRadius: 40,
+                backgroundColor: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={inline(picture.file, picture.type)} width={168} height={168} style={{ objectFit: 'contain' }} alt="" />
             </div>
           ) : null}
         </div>
@@ -163,7 +197,7 @@ export async function ogImage({ title, subtitle }: { title: string; subtitle?: s
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <div style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color.brand }} />
           <span style={{ fontSize: 24, color: color.muted }}>{`${site.role} at ${site.company}`}</span>
-          <span style={{ fontSize: 24, color: color.border }}>·</span>
+          <span style={{ fontSize: 24, color: color.muted }}>·</span>
           <span style={{ fontSize: 24, color: color.brandInk }}>{site.name}</span>
         </div>
       </div>

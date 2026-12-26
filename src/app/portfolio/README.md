@@ -6,8 +6,8 @@ The `/portfolio` route segment, titled "Work". It lists projects from `projects`
 
 ## Interface
 
-- `[page.tsx:PortfolioPage]` - default export. Renders `PortfolioHero` (with `projectCount` and `caseStudyCount`), an optional featured `ProjectCard`, then a grid of the remaining `ProjectCard`s (those with a case study first), `ProfileLinks`, `StackGrid` and `ContactCta`.
-- `[page.tsx:metadata]` - `pageMetadata` (`src/lib/metadata.ts`) with `path: '/portfolio'`, `title: 'Work'` and a `description`.
+- `[page.tsx:PortfolioPage]` - default export. Renders `PortfolioHero` (with `projectCount` and `caseStudyCount`), `DayJob`, an optional featured `ProjectCard`, then a grid of the remaining `ProjectCard`s (those with a case study first), `ProfileLinks`, `StackGrid` and `ContactCta`.
+- `[page.tsx:metadata]` - `pageMetadata` (`src/lib/metadata.ts`) with `path: '/portfolio'`, `title: 'Work: projects and case studies'` and a `description`.
 - `[opengraph-image.tsx:Image]` - default export. Returns `ogImage({ title: 'Selected work', subtitle })`.
 - `[opengraph-image.tsx:alt]`, `[opengraph-image.tsx:size]`, `[opengraph-image.tsx:contentType]` - `alt` is ``${site.person} — Selected work``. `size` and `contentType` are re-exported from `@/lib/og`.
 - `[slug]`: [./[slug]/README.md](./[slug]/README.md) - the dynamic case-study page (`/portfolio/[slug]`) and its Open Graph image.

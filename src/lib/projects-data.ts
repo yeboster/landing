@@ -30,10 +30,13 @@ export interface Project {
   image?: StaticImageData
   icon?: LucideIcon
   alt: string
-  /** The project's primary outbound link. */
-  href: string
-  /** Whether `href` is the live product or its repository. */
-  hrefKind: ProjectLinkKind
+  /**
+   * The project's primary outbound link, with whether it is the live product or
+   * its repository. Leave both out when there is nothing a visitor can open: a
+   * private repository is a 404 to them.
+   */
+  href?: string
+  hrefKind?: ProjectLinkKind
   /** A live site, when `href` is the repository. */
   liveUrl?: string
   tags: string[]
@@ -89,8 +92,7 @@ export const projects: Project[] = [
     description: 'A Kubernetes cluster run through GitOps: bootstrapped with Ansible, reconciled by FluxCD.',
     image: kubernetesLogo,
     alt: 'Kubernetes logo',
-    href: 'https://github.com/yeboster/k8s',
-    hrefKind: 'source',
+    // No link: github.com/yeboster/k8s is a 404 to visitors. Add it back here if it goes public.
     tags: ['Kubernetes', 'Ansible', 'FluxCD'],
     highlight: true,
   },
@@ -101,9 +103,12 @@ export const highlightedProjects = projects.filter((project) => project.highligh
 
 const linkLabels: Record<ProjectLinkKind, string> = { website: 'Website', source: 'Source' }
 
-/** Every outbound link for a project, website first, labelled from data. */
+/** Every outbound link for a project, website first, labelled from data. Empty when nothing is public. */
 export function projectLinks(project: Project): ProjectLink[] {
-  const links: ProjectLink[] = [{ kind: project.hrefKind, label: linkLabels[project.hrefKind], href: project.href }]
+  const links: ProjectLink[] = []
+  if (project.href && project.hrefKind) {
+    links.push({ kind: project.hrefKind, label: linkLabels[project.hrefKind], href: project.href })
+  }
   if (project.liveUrl) links.push({ kind: 'website', label: linkLabels.website, href: project.liveUrl })
   return links.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'website' ? -1 : 1))
 }

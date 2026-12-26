@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react'
 
 type Theme = 'light' | 'dark'
@@ -34,9 +35,19 @@ function readTheme(): Theme {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
 }
 
+/**
+ * The browser bar on phones. The tags in layout.tsx only follow the OS, so a
+ * theme picked by hand has to be written into them.
+ */
+function syncThemeColor() {
+  const color = `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--background').trim()})`
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => (meta.content = color))
+}
+
 function applyTheme(theme: Theme, persist: boolean) {
   document.documentElement.classList.toggle('dark', theme === 'dark')
   document.documentElement.style.colorScheme = theme
+  syncThemeColor()
   if (persist) {
     try {
       localStorage.setItem('theme', theme)
@@ -65,6 +76,10 @@ function storedTheme(): Theme | null {
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore<Theme>(subscribe, readTheme, () => 'light')
+  const pathname = usePathname()
+
+  // Navigation can bring fresh tags with it.
+  useEffect(syncThemeColor, [pathname])
 
   useEffect(() => {
     document.documentElement.style.colorScheme = readTheme()

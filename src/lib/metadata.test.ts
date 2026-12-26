@@ -9,9 +9,10 @@ import * as caseStudy from '@/app/portfolio/[slug]/page'
 import { metadata as portfolio } from '@/app/portfolio/page'
 import { metadata as writing } from '@/app/writing/page'
 
-import { articleJsonLd } from './metadata'
+import { articleJsonLd, articleMetadata, breadcrumbJsonLd } from './metadata'
 import { getCaseStudies } from './projects'
 import { feedAlternates } from './site'
+import { getPosts } from './writing'
 
 // Next replaces `alternates`, `openGraph` and `twitter` whole instead of merging
 // them with the layout's, so a page that forgets one inherits the homepage's.
@@ -42,6 +43,16 @@ describe('page metadata', () => {
 
   it.each(pages)('%s describes itself, not the homepage', (path, metadata) => expectOwn(path, metadata))
 
+  it('keeps the writing index out of search while it is empty', () => {
+    expect(writing.robots).toEqual(getPosts().length ? undefined : { index: false, follow: true })
+  })
+
+  it('states a modified time only when there is one', () => {
+    const page = { path: '/writing/a', title: 'A', description: 'D', date: '2026-09-05', tags: [] }
+    expect(articleMetadata(page).openGraph).not.toHaveProperty('modifiedTime')
+    expect(articleMetadata({ ...page, updated: '2026-10-24' }).openGraph).toMatchObject({ modifiedTime: '2026-10-24' })
+  })
+
   it('the homepage is its own canonical', () => {
     expect(home.alternates).toEqual({ canonical: 'https://bon.so', types: feedAlternates })
   })
@@ -64,7 +75,24 @@ describe('articleJsonLd', () => {
       '@type': 'BlogPosting',
       headline: title,
       datePublished: '2026-09-05',
+      image: 'https://bon.so/writing/a/opengraph-image',
       mainEntityOfPage: 'https://bon.so/writing/a',
     })
+    expect(JSON.parse(json)).not.toHaveProperty('dateModified')
+  })
+})
+
+describe('breadcrumbJsonLd', () => {
+  it('numbers the trail from the homepage and escapes it', () => {
+    const json = breadcrumbJsonLd([
+      { name: 'Work', path: '/portfolio' },
+      { name: '</script>', path: '/portfolio/a' },
+    ])
+    expect(json).not.toContain('<')
+    expect(JSON.parse(json).itemListElement).toEqual([
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://bon.so' },
+      { '@type': 'ListItem', position: 2, name: 'Work', item: 'https://bon.so/portfolio' },
+      { '@type': 'ListItem', position: 3, name: '</script>', item: 'https://bon.so/portfolio/a' },
+    ])
   })
 })

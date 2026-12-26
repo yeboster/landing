@@ -14,18 +14,34 @@ import { loadEntries, type Entry, type EntryMeta } from './content'
 
 const PROJECTS_DIR = join(process.cwd(), 'src/content/projects')
 
-export type CaseStudyMeta = EntryMeta
-export type CaseStudy = Entry
+/** The case study in three sentences, for a reader who will not read the rest. */
+export type Summary = { problem: string; approach: string; result: string }
+
+export type CaseStudyMeta = EntryMeta & { summary?: Summary }
+export type CaseStudy = Entry & { summary?: Summary }
+
+/** All three parts or none: a summary with a hole in it reads as a mistake. */
+function readSummary(data: Record<string, unknown>, file: string): { summary?: Summary } {
+  const { problem, approach, result } = data
+  const parts = [problem, approach, result]
+  if (parts.every((part) => part === undefined)) return {}
+  if (!parts.every((part) => typeof part === 'string' && part)) {
+    throw new Error(`${file}: \`problem\`, \`approach\` and \`result\` go together, each one as text`)
+  }
+  return { summary: { problem, approach, result } as Summary }
+}
+
+const load = (): CaseStudy[] => loadEntries(PROJECTS_DIR, readSummary)
 
 export function getCaseStudies(): CaseStudyMeta[] {
-  return loadEntries(PROJECTS_DIR).map(({ content: _content, ...meta }) => meta)
+  return load().map(({ content: _content, ...meta }) => meta)
 }
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {
-  return loadEntries(PROJECTS_DIR).find((study) => study.slug === slug)
+  return load().find((study) => study.slug === slug)
 }
 
 /** Slugs with a published case study, for the portfolio cards to light up. */
 export function caseStudySlugs(): string[] {
-  return loadEntries(PROJECTS_DIR).map((study) => study.slug)
+  return load().map((study) => study.slug)
 }

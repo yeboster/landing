@@ -5,6 +5,7 @@ import { ContactForm } from '@/components/contact/contact-form'
 import { ContactHero } from '@/components/contact/contact-hero'
 import { Reveal } from '@/components/motion/reveal'
 import { pageMetadata } from '@/lib/metadata'
+import { projects } from '@/lib/projects-data'
 import { site } from '@/lib/site'
 
 export const metadata: Metadata = pageMetadata({
@@ -12,6 +13,9 @@ export const metadata: Metadata = pageMetadata({
   title: 'Contact',
   description: `Get in touch about Rails, AI and platform work. I reply within ${site.responseTime}.`,
 })
+
+/** Projects a link can name (`/contact?about=<slug>`), so the message starts with where the visitor was. */
+const topics = projects.map(({ slug, title }) => ({ slug, title }))
 
 export default function ContactPage() {
   return (
@@ -30,7 +34,7 @@ export default function ContactPage() {
                 Most useful: the outcome you want, what is blocking it, and any deadline.
               </p>
               <div className="mt-8">
-                <ContactForm />
+                <ContactForm topics={topics} />
               </div>
             </div>
           </Reveal>

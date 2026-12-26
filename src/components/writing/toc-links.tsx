@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { clsx } from 'clsx'
 
 import type { Heading } from '@/lib/markdown'
-import { cn } from '@/lib/utils'
 
 /** A heading counts as reached once it is this close to the top, just past the navbar. */
 const READING_LINE_PX = 120
@@ -42,11 +42,11 @@ export function TocLinks({ items, spy = false }: { items: Heading[]; spy?: boole
       {items.map((item) => {
         const active = item.id === activeId
         return (
-          <li key={item.id} className={cn(item.level === 3 && 'pl-3')}>
+          <li key={item.id} className={clsx(item.level === 3 && 'pl-3')}>
             <a
               href={`#${item.id}`}
               aria-current={active ? 'location' : undefined}
-              className={cn(
+              className={clsx(
                 '-ml-px block border-l py-1 pl-4 leading-snug transition-colors hover:border-brand hover:text-foreground',
                 active ? 'border-brand font-medium text-foreground' : 'border-transparent text-muted-foreground'
               )}

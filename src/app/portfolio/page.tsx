@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { Reveal, RevealGroup, RevealItem } from '@/components/motion/reveal'
 import { ContactCta } from '@/components/portfolio/contact-cta'
+import { DayJob } from '@/components/portfolio/day-job'
 import { PortfolioHero } from '@/components/portfolio/portfolio-hero'
 import { ProjectCard } from '@/components/portfolio/project-card'
 import { ProfileLinks } from '@/components/portfolio/profile-links'
@@ -14,8 +15,8 @@ import { site } from '@/lib/site'
 
 export const metadata: Metadata = pageMetadata({
   path: '/portfolio',
-  title: 'Work',
-  description: `${site.person}'s projects and case studies: Rust smart contracts, TypeScript, and a GitOps Kubernetes cluster.`,
+  title: 'Work: projects and case studies',
+  description: `What ${site.person} has built: a blockchain naming system in Rust and TypeScript, a GitOps Kubernetes cluster, and anti-fraud work at ${site.company}.`,
 })
 
 export default function PortfolioPage() {
@@ -35,8 +36,12 @@ export default function PortfolioPage() {
         <div className="container">
           <Reveal className="mb-4 lg:mb-6">
             <h2 id="projects-title" className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              Projects
+              Day job and projects
             </h2>
+          </Reveal>
+
+          <Reveal className="mb-4 lg:mb-6">
+            <DayJob />
           </Reveal>
 
           {featured && (

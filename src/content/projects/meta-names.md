@@ -1,7 +1,11 @@
 ---
 title: Meta Names
-description: A naming system on Partisia Blockchain — Rust contracts, a TypeScript SDK, and front ends in Svelte and React.
+description: A naming system on Partisia Blockchain: Rust contracts, a TypeScript SDK, and front ends in Svelte and React.
 date: 2026-09-07
+updated: 2026-12-26
+problem: A blockchain address is too long to read out or remember, so sending to one depends on a copy-paste.
+approach: Ownership rules in Rust contracts on chain, a TypeScript SDK for other apps, and a short register flow in Svelte and React.
+result: You send to a name instead of an address. Apps look a name up with a function call, and the chain settles who owns it.
 tags: [Rust, TypeScript, Svelte, React, Blockchain]
 draft: false
 ---

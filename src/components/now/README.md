@@ -7,7 +7,7 @@ Sections for the `/now` page: a hero with a live Paris clock and weather, and a 
 ## Interface
 
 - `NowHero()`: hero with "Updated {updated}", a link to `https://nownownow.com`, `HeroGlow` (from `about/`) and `ParisNow`. `[now-hero.tsx:NowHero]`
-- `FocusGrid()`: renders `focus` and `stack` from `@/content/now`. `[focus-grid.tsx:FocusGrid]`
+- `FocusGrid()`: renders `focus` and `stack` from `@/content/now`. The `work` item leads at full width; an item with a `link` shows it. `[focus-grid.tsx:FocusGrid]`
 - `ParisNow()`: client component (`'use client'`) showing the live time and weather. `[paris-now.tsx:ParisNow]`
 - All exports are named.
 

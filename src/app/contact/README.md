@@ -7,6 +7,7 @@ The `/contact` route segment. It renders the Contact page, a hero plus the conta
 ## Interface
 
 - `[page.tsx:ContactPage]` - default export. Renders `ContactHero`, then a section that wraps `ContactForm` in `Reveal`, followed by `ContactAside`.
+- `[page.tsx:topics]` - slug and title of every project, passed to `ContactForm` for `/contact?about=<slug>`.
 - `[page.tsx:metadata]` - `pageMetadata` (`src/lib/metadata.ts`) with `path: '/contact'`, `title: 'Contact'` and a `description` that interpolates `site.responseTime`.
 - `[opengraph-image.tsx:Image]` - default export. Returns `ogImage({ title: 'Contact', subtitle })`, where `subtitle` uses `site.availability.label` and `site.responseTime`.
 - `[opengraph-image.tsx:alt]`, `[opengraph-image.tsx:size]`, `[opengraph-image.tsx:contentType]` - `alt` is ``Contact ${site.person}``. `size` and `contentType` are re-exported from `@/lib/og`.

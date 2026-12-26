@@ -9,6 +9,8 @@ export type PostMeta = {
   title: string
   description: string
   date: string
+  /** When the text last changed in substance. Left out until it does. */
+  updated?: string
   tags: string[]
   draft: boolean
   /** Whole minutes at an average reading pace, never less than 1. */

@@ -6,12 +6,13 @@ import { ArrowLeft } from 'lucide-react'
 import { Reveal } from '@/components/motion/reveal'
 import { CaseStudyMeta } from '@/components/portfolio/case-study-meta'
 import { CaseStudyNav } from '@/components/portfolio/case-study-nav'
+import { CaseStudySummary } from '@/components/portfolio/case-study-summary'
 import { ContactCta } from '@/components/portfolio/contact-cta'
 import { ProjectLogo } from '@/components/portfolio/project-logo'
 import { Eyebrow } from '@/components/ui/eyebrow'
 import { TableOfContents, TableOfContentsDisclosure, TOC_MIN_HEADINGS } from '@/components/writing/table-of-contents'
 import { headings, Markdown } from '@/lib/markdown'
-import { articleJsonLd, articleMetadata } from '@/lib/metadata'
+import { articleJsonLd, articleMetadata, breadcrumbJsonLd } from '@/lib/metadata'
 import { getCaseStudies, getCaseStudy } from '@/lib/projects'
 import { getProject } from '@/lib/projects-data'
 
@@ -26,7 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const study = getCaseStudy(slug)
   if (!study) return {}
 
-  return articleMetadata({ ...study, path: `/portfolio/${slug}` })
+  // A project's name alone says little in a list of results.
+  return articleMetadata({ ...study, title: `${study.title} case study`, path: `/portfolio/${slug}` })
 }
 
 export default async function CaseStudyPage({ params }: Props) {
@@ -37,11 +39,16 @@ export default async function CaseStudyPage({ params }: Props) {
   // A case study usually has a matching card, but the page must not depend on it.
   const project = getProject(slug)
   const outline = headings(study.content)
+  const path = `/portfolio/${slug}`
   const toc = outline.length >= TOC_MIN_HEADINGS ? outline : null
 
   return (
     <main className="flex-1">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJsonLd('Article', { ...study, path: `/portfolio/${slug}` }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: articleJsonLd('Article', { ...study, path }) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd([{ name: 'Work', path: '/portfolio' }, { name: study.title, path }]) }}
+      />
       <article className="container pt-12 md:pt-20">
         <header className="mx-auto max-w-5xl">
           <Reveal immediate>
@@ -74,9 +81,15 @@ export default async function CaseStudyPage({ params }: Props) {
               </Reveal>
             )}
           </div>
+
+          {study.summary && (
+            <Reveal immediate delay={0.2} className="mt-10 md:mt-12">
+              <CaseStudySummary summary={study.summary} />
+            </Reveal>
+          )}
         </header>
 
-        <div className="mx-auto mt-12 grid max-w-5xl gap-10 border-t border-border pt-10 md:mt-16 md:pt-14 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-16">
+        <div className="mx-auto mt-10 grid max-w-5xl gap-10 border-t border-border pt-10 md:mt-12 md:pt-14 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-16">
           <aside className="lg:order-last">
             <Reveal immediate delay={0.18} className="lg:sticky lg:top-24">
               <CaseStudyMeta study={study} project={project} />
@@ -93,7 +106,7 @@ export default async function CaseStudyPage({ params }: Props) {
       </article>
 
       <CaseStudyNav slug={study.slug} />
-      <ContactCta title="Want something built like this?" />
+      <ContactCta title="Want something built like this?" about={project?.slug} />
     </main>
   )
 }

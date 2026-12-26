@@ -13,7 +13,7 @@ Components for the writing index and post pages: hero, post list, post header an
 - `PostMetaLine({ post: Pick<PostMeta, 'date' | 'readingTime' | 'draft'>, dateStyle? = 'short', className? })`, `DraftBadge()` and `TagList({ tags, className? })`. `[post-meta.tsx:PostMetaLine]` `[post-meta.tsx:DraftBadge]` `[post-meta.tsx:TagList]`
 - `TableOfContents({ items: Heading[], className? })`, `TableOfContentsDisclosure({ items, className? })` and `TOC_MIN_HEADINGS = 3`. `[table-of-contents.tsx:TableOfContents]` `[table-of-contents.tsx:TableOfContentsDisclosure]` `[table-of-contents.tsx:TOC_MIN_HEADINGS]`
 - `TocLinks({ items: Heading[], spy? = false })`: the outline's links; `spy` marks the section being read with `aria-current="location"`. `[toc-links.tsx:TocLinks]`
-- `WritingEmptyState()`. `[empty-state.tsx:WritingEmptyState]`
+- `WritingEmptyState()`: lists the case studies (newest first) to read meanwhile, then the queued topics. `[empty-state.tsx:WritingEmptyState]`
 - Only `toc-links.tsx` has `'use client'`; all exports are named.
 
 ## Invariants
@@ -27,7 +27,7 @@ Components for the writing index and post pages: hero, post list, post header an
 
 ## Side Effects
 
-- `TocLinks` with `spy` adds a passive window `scroll` listener and calls `requestAnimationFrame`. Nothing else here adds side effects itself. `[toc-links.tsx:TocLinks]`
+- `TocLinks` with `spy` adds a passive window `scroll` listener and calls `requestAnimationFrame`. `WritingEmptyState` reads the case studies from disk through `@/lib/projects`. Nothing else here adds side effects itself. `[toc-links.tsx:TocLinks]`
 - `WritingHero` renders `Aurora`, which adds pointer listeners and calls `requestAnimationFrame` (see `../README.md`). `[writing-hero.tsx:WritingHero]`
 
 ## Verification

@@ -6,11 +6,15 @@ import { WritingHero } from '@/components/writing/writing-hero'
 import { pageMetadata } from '@/lib/metadata'
 import { getPosts } from '@/lib/writing'
 
-export const metadata: Metadata = pageMetadata({
-  path: '/writing',
-  title: 'Writing',
-  description: 'Long-form notes on Rails, Rust, Kubernetes, and the AI plumbing in between.',
-})
+export const metadata: Metadata = {
+  ...pageMetadata({
+    path: '/writing',
+    title: 'Writing',
+    description: 'Long-form notes on Rails, Rust, Kubernetes, and the AI plumbing in between.',
+  }),
+  // An index with nothing in it is a poor search result. The first post lifts this by itself.
+  ...(getPosts().length === 0 && { robots: { index: false, follow: true } }),
+}
 
 export default function WritingPage() {
   const posts = getPosts()

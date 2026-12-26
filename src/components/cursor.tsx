@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { motion, useMotionValue, useSpring } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { clsx } from 'clsx'
 
+import { createSpring } from '@/components/spring'
 import { useReducedMotion } from '@/components/use-reduced-motion'
 
 const HOVER_TARGET_SELECTOR = 'a, button, [role="button"], [role="option"], input, textarea, select, label, summary, [data-cursor]'
@@ -20,10 +21,8 @@ export function Cursor() {
   const [hovering, setHovering] = useState(false)
   const [pressing, setPressing] = useState(false)
 
-  const x = useMotionValue(-100)
-  const y = useMotionValue(-100)
-  const ringX = useSpring(x, { stiffness: 250, damping: 22, mass: 0.6 })
-  const ringY = useSpring(y, { stiffness: 250, damping: 22, mass: 0.6 })
+  const dotRef = useRef<HTMLDivElement>(null)
+  const ringRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (reduce) {
@@ -42,12 +41,22 @@ export function Cursor() {
 
     document.documentElement.classList.add('custom-cursor')
 
+    // Position is the `translate` property, so it never mixes with the scale transitions below.
+    const ring = createSpring(2, { stiffness: 250, damping: 22, mass: 0.6 }, ([x, y]) => {
+      if (ringRef.current) ringRef.current.style.translate = `${x}px ${y}px`
+    })
+    let inside = false
+
     function handleMouseMove(e: MouseEvent) {
-      x.set(e.clientX)
-      y.set(e.clientY)
+      if (dotRef.current) dotRef.current.style.translate = `${e.clientX}px ${e.clientY}px`
+      // Entering the window: start under the pointer rather than fly in from where it left.
+      if (inside) ring.to(e.clientX, e.clientY)
+      else ring.jump(e.clientX, e.clientY)
+      inside = true
       setVisible(true)
     }
     function handleDocumentMouseLeave() {
+      inside = false
       setVisible(false)
     }
     // `mouseover` fires for every element entered, so it alone tracks the
@@ -70,6 +79,7 @@ export function Cursor() {
     window.addEventListener('mouseup', handleMouseUp)
 
     return () => {
+      ring.stop()
       document.documentElement.classList.remove('custom-cursor')
       window.removeEventListener('mousemove', handleMouseMove)
       document.removeEventListener('mouseleave', handleDocumentMouseLeave)
@@ -77,25 +87,29 @@ export function Cursor() {
       window.removeEventListener('mousedown', handleMouseDown)
       window.removeEventListener('mouseup', handleMouseUp)
     }
-  }, [enabled, x, y])
+  }, [enabled])
 
   if (reduce || !enabled) return null
 
   return (
     <>
-      <motion.div
+      <div
+        ref={dotRef}
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[300] h-2 w-2 rounded-full bg-brand"
-        style={{ x, y, translateX: '-50%', translateY: '-50%' }}
-        animate={{ opacity: visible ? 1 : 0, scale: hovering ? 0.5 : 1 }}
-        transition={{ duration: 0.15 }}
+        className={clsx(
+          'pointer-events-none fixed -left-1 -top-1 z-[300] size-2 rounded-full bg-brand transition-[opacity,transform] duration-150',
+          visible ? 'opacity-100' : 'opacity-0',
+          hovering && 'scale-50'
+        )}
       />
-      <motion.div
+      <div
+        ref={ringRef}
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[300] h-8 w-8 rounded-full border border-brand/50"
-        style={{ x: ringX, y: ringY, translateX: '-50%', translateY: '-50%' }}
-        animate={{ opacity: visible ? 1 : 0, scale: pressing ? 0.85 : hovering ? 1.6 : 1 }}
-        transition={{ type: 'spring', stiffness: 250, damping: 22, mass: 0.6 }}
+        className={clsx(
+          'pointer-events-none fixed -left-4 -top-4 z-[300] size-8 rounded-full border border-brand/50 transition-[opacity,transform] duration-300 ease-out-expo',
+          visible ? 'opacity-100' : 'opacity-0',
+          pressing ? 'scale-[0.85]' : hovering && 'scale-[1.6]'
+        )}
       />
     </>
   )

@@ -16,6 +16,7 @@ The `/writing` route segment. It renders the post index from `getPosts()` in `sr
 ## Invariants
 
 - `[page.tsx:metadata]` - goes through `pageMetadata`, which restates the canonical URL, the RSS feed link, `openGraph` and `twitter` that would otherwise be the root layout's.
+- `[page.tsx:metadata]` - with no published posts the page is `noindex, follow`, and `src/app/sitemap.ts` leaves it out. The first post lifts both.
 - `[page.tsx:WritingPage]` - when `posts.length` is `0`, `WritingEmptyState` is rendered instead of `PostList`.
 
 ## Side Effects

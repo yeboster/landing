@@ -5,5 +5,5 @@ export { size, contentType }
 export const alt = `${site.person} — Selected work`
 
 export default function Image() {
-  return ogImage({ title: 'Selected work', subtitle: 'Projects and open-source work across Rails, Rust and Kubernetes.' })
+  return ogImage({ title: 'Selected work', subtitle: 'Case studies and open source: Rust, TypeScript and Kubernetes.' })
 }

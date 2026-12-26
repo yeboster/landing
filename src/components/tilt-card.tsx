@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, useMotionValue, useSpring } from 'motion/react'
 
+import { createSpring } from '@/components/spring'
 import { useReducedMotion } from '@/components/use-reduced-motion'
 import { cn } from '@/lib/utils'
 
@@ -17,19 +17,17 @@ interface TiltCardProps {
   className?: string
 }
 
-const spring = { stiffness: 200, damping: 24, mass: 0.5 }
-
 const clamp = (v: number) => Math.max(-0.5, Math.min(0.5, v))
 
 /**
  * Card with a slight 3D tilt toward a mouse pointer.
  *
  * The perspective is part of the element's own transform
- * (`transformPerspective`), so there is no wrapper and no `preserve-3d`: the
+ * (`perspective()`), so there is no wrapper and no `preserve-3d`: the
  * whole card, border included, tilts as one flat plane and nothing can
  * z-fight with a background behind it.
  *
- * Pointer position feeds motion values directly, so moving the mouse never
+ * A spring writes the transform directly, so moving the mouse never
  * re-renders the card. Touch, pen and reduced-motion visitors get a static card.
  */
 export function TiltCard({ children, maxTilt = 3, perspective = 900, surface = false, className }: TiltCardProps) {
@@ -46,12 +44,18 @@ export function TiltCard({ children, maxTilt = 3, perspective = 900, surface = f
     return () => mql.removeEventListener('change', handler)
   }, [])
 
-  const rotX = useMotionValue(0)
-  const rotY = useMotionValue(0)
-  const rotateX = useSpring(rotX, spring)
-  const rotateY = useSpring(rotY, spring)
-
   const interactive = !reduce && finePointer
+
+  const [spring] = useState(() =>
+    createSpring(2, { stiffness: 200, damping: 24, mass: 0.5 }, ([x, y]) => {
+      if (ref.current) ref.current.style.transform = x || y ? `perspective(${perspective}px) rotateX(${x}deg) rotateY(${y}deg)` : ''
+    })
+  )
+
+  useEffect(() => {
+    if (!interactive) spring.jump(0, 0)
+    return spring.stop
+  }, [interactive, spring])
 
   const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse' || !ref.current) return
@@ -64,17 +68,15 @@ export function TiltCard({ children, maxTilt = 3, perspective = 900, surface = f
     // Clamped: the cached rect drifts if the page scrolls mid-hover.
     const px = clamp((e.clientX - r.left) / r.width - 0.5)
     const py = clamp((e.clientY - r.top) / r.height - 0.5)
-    rotX.set(-py * 2 * maxTilt)
-    rotY.set(px * 2 * maxTilt)
+    spring.to(-py * 2 * maxTilt, px * 2 * maxTilt)
   }
   const handlePointerLeave = () => {
     rect.current = null
-    rotX.set(0)
-    rotY.set(0)
+    spring.to(0, 0)
   }
 
   return (
-    <motion.div
+    <div
       ref={ref}
       onPointerEnter={interactive ? handlePointerEnter : undefined}
       onPointerMove={interactive ? handlePointerMove : undefined}
@@ -82,18 +84,13 @@ export function TiltCard({ children, maxTilt = 3, perspective = 900, surface = f
       className={cn('relative', surface && 'rounded-3xl border border-border bg-card shadow-sm', className)}
       style={
         interactive
-          ? {
-              transformPerspective: perspective,
-              rotateX,
-              rotateY,
-              // Motion owns `transform`; a CSS transition on it (e.g. a caller's
-              // `transition-all`) would lag every frame and make the tilt judder.
-              transitionProperty: 'color, background-color, border-color, box-shadow, opacity',
-            }
+          ? // The spring owns `transform`; a CSS transition on it (e.g. a caller's
+            // `transition-all`) would lag every frame and make the tilt judder.
+            { transitionProperty: 'color, background-color, border-color, box-shadow, opacity' }
           : undefined
       }
     >
       {children}
-    </motion.div>
+    </div>
   )
 }

@@ -13,7 +13,7 @@ Shared presentational primitives used across the page components: buttons and bu
 - `Card`: `forwardRef<HTMLDivElement>`, with props `HTMLAttributes<HTMLDivElement> & { interactive? = false }`. `[card.tsx:Card]`
 - `CardIcon({ className?, children })`. `[card.tsx:CardIcon]`
 - `Eyebrow(props: HTMLAttributes<HTMLSpanElement>)`. `[eyebrow.tsx:Eyebrow]`
-- `Logo`: `forwardRef<HTMLImageElement>`, with props `LogoProps` (`Omit<ImageProps, 'src' | 'alt'>`, plus `alt?` and `className?`). `[logo.tsx:Logo]` `[logo.tsx:LogoProps]`
+- `Logo`: `forwardRef<HTMLImageElement>`, with props `LogoProps` (`<img>` attributes without `src`, plus `alt?` and `priority? = false`). `[logo.tsx:Logo]` `[logo.tsx:LogoProps]`
 - `Section`: `forwardRef<HTMLElement>`, with props `HTMLAttributes<HTMLElement> & { tone?: 'default' | 'subtle' }`. `[section.tsx:Section]`
 - `SectionHeader({ title, eyebrow?, description?, align? = 'center', titleId?, action?, className? })`. `[section.tsx:SectionHeader]`
 
@@ -21,7 +21,7 @@ Shared presentational primitives used across the page components: buttons and bu
 
 - `Variant` is `'primary' | 'brand' | 'secondary' | 'ghost'`. `Size` is `'sm' | 'md' | 'lg' | 'icon'`. `[button.tsx:Variant]` `[button.tsx:Size]`
 - `ButtonLink` renders a plain `<a>` when `external` is truthy or `href` matches `/^(https?:|mailto:)/`. Otherwise it renders `next/link`. A new tab is used when `external ?? href.startsWith('http')`; in that case it adds `target="_blank" rel="noopener noreferrer"` and the sr-only text " (opens in a new tab)". `[button.tsx:ButtonLink]`
-- `Logo` uses the default alt text `${site.name} logo`. It renders two `next/image` elements, and the `dark` class decides which one is visible: `logo-dark.svg` (dark strokes for the light theme, class `dark:hidden`, receives the `ref`) and `logo-light.svg` (class `hidden dark:block`). `[logo.tsx:Logo]`
+- `Logo` uses the default alt text `${site.name} logo`. It renders two plain `<img>` elements (no `next/image`, whose client code would load on every page), and the `dark` class decides which one is visible: `logo-dark.svg` (dark strokes for the light theme, class `dark:hidden`, receives the `ref`) and `logo-light.svg` (class `hidden dark:block`). `[logo.tsx:Logo]`
 - `Section` with `tone === 'subtle'` adds `border-y border-border bg-subtle`, and its children are wrapped in `.container`. `[section.tsx:Section]`
 - `SectionHeader` renders the eyebrow only when it is provided. The title `h2` gets `id={titleId}`, and the parts reveal with delays 0, 0.05, 0.1 and 0.15 through `Reveal` from `../motion/reveal.tsx`. `[section.tsx:SectionHeader]`
 
