@@ -1,15 +1,12 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
 
-import { Reveal } from '@/components/motion/reveal'
+import { ClosingBand } from '@/components/chrome/closing-band'
 import { CaseStudyMeta } from '@/components/portfolio/case-study-meta'
 import { CaseStudyNav } from '@/components/portfolio/case-study-nav'
 import { CaseStudySummary } from '@/components/portfolio/case-study-summary'
-import { ContactCta } from '@/components/portfolio/contact-cta'
-import { ProjectLogo } from '@/components/portfolio/project-logo'
-import { Eyebrow } from '@/components/ui/eyebrow'
+import { ProjectDiagram } from '@/components/portfolio/project-diagram'
+import { BackLink } from '@/components/writing/post-header'
 import { TableOfContents, TableOfContentsDisclosure, TOC_MIN_HEADINGS } from '@/components/writing/table-of-contents'
 import { headings, Markdown } from '@/lib/markdown'
 import { articleJsonLd, articleMetadata, breadcrumbJsonLd } from '@/lib/metadata'
@@ -49,64 +46,44 @@ export default async function CaseStudyPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd([{ name: 'Work', path: '/portfolio' }, { name: study.title, path }]) }}
       />
-      <article className="container pt-12 md:pt-20">
-        <header className="mx-auto max-w-5xl">
-          <Reveal immediate>
-            <Link
-              href="/portfolio"
-              className="inline-flex items-center gap-2 rounded py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <ArrowLeft aria-hidden className="size-4" />
-              All work
-            </Link>
-          </Reveal>
-
-          <div className="mt-8 flex flex-col-reverse gap-6 md:mt-10 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-3xl">
-              <Reveal immediate delay={0.05}>
-                <Eyebrow>Case study</Eyebrow>
-              </Reveal>
-              <Reveal immediate delay={0.1}>
-                <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl">{study.title}</h1>
-              </Reveal>
-              {study.description && (
-                <Reveal immediate delay={0.15}>
-                  <p className="mt-5 text-lg leading-relaxed text-muted-foreground md:text-xl">{study.description}</p>
-                </Reveal>
-              )}
-            </div>
-            {project && (
-              <Reveal immediate delay={0.2} className="shrink-0">
-                <ProjectLogo project={project} size="md" className="max-md:size-16 max-md:rounded-xl max-md:p-2" />
-              </Reveal>
-            )}
-          </div>
-
-          {study.summary && (
-            <Reveal immediate delay={0.2} className="mt-10 md:mt-12">
-              <CaseStudySummary summary={study.summary} />
-            </Reveal>
+      <article className="container pt-14 md:pt-20">
+        <header className="enter-group">
+          <BackLink href="/portfolio">All work</BackLink>
+          <h1 className="mt-8 text-[clamp(2.75rem,9vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.045em]">{study.title}</h1>
+          {study.description && (
+            <p className="mt-7 max-w-3xl text-xl leading-relaxed text-muted-foreground md:text-2xl md:leading-snug">{study.description}</p>
           )}
         </header>
 
-        <div className="mx-auto mt-10 grid max-w-5xl gap-10 border-t border-border pt-10 md:mt-12 md:pt-14 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-16">
-          <aside className="lg:order-last">
-            <Reveal immediate delay={0.18} className="lg:sticky lg:top-24">
+        <div className="draw-in-view mt-12 bg-subtle p-4 empty:hidden sm:p-10 md:mt-16">
+          <ProjectDiagram slug={slug} className="mx-auto w-full max-w-3xl" />
+        </div>
+
+        {study.summary && (
+          <div className="mt-12 md:mt-16">
+            <CaseStudySummary summary={study.summary} />
+          </div>
+        )}
+
+        <div className="mt-14 grid gap-x-14 gap-y-10 border-t border-border pt-10 md:mt-20 md:pt-16 lg:grid-cols-12">
+          <aside className="lg:col-span-4 lg:col-start-9 lg:row-start-1">
+            <div className="lg:sticky lg:top-24">
               <CaseStudyMeta study={study} project={project} />
               {toc && <TableOfContents items={toc} className="mt-10 hidden lg:block" />}
-            </Reveal>
+            </div>
           </aside>
 
           {/* ~65ch at the body size: the measure stays readable on any screen. */}
-          <Reveal immediate delay={0.2} className="min-w-0 max-w-2xl">
+          <div className="min-w-0 max-w-2xl lg:col-span-8 lg:row-start-1">
             {toc && <TableOfContentsDisclosure items={toc} className="mb-10 lg:hidden" />}
             <Markdown source={study.content} />
-          </Reveal>
+          </div>
         </div>
       </article>
 
       <CaseStudyNav slug={study.slug} />
-      <ContactCta title="Want something built like this?" about={project?.slug} />
+      <div className="h-20 md:h-28" />
+      <ClosingBand title="Want something built like this?" about={project?.slug} />
     </main>
   )
 }

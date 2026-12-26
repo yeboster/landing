@@ -24,7 +24,7 @@ The dynamic `/writing/[slug]` route segment. It renders one blog post from a Mar
 ## Side Effects
 
 - `[page.tsx:generateStaticParams]`, `[page.tsx:generateMetadata]`, `[page.tsx:PostPage]`, `[opengraph-image.tsx:generateStaticParams]`, `[opengraph-image.tsx:Image]` - `getPosts` and `getPost` in `src/lib/writing.ts` read Markdown files from `src/content/writing` with `readdirSync` and `readFileSync`. Drafts are included only when `process.env.NODE_ENV === 'development'`.
-- `[opengraph-image.tsx:Image]` - `ogImage` in `src/lib/og.tsx` reads `public/images/logo-light.svg` from disk and fetches the Inter font files from `github.com`.
+- `[opengraph-image.tsx:Image]` - `ogImage` in `src/lib/og.tsx` reads the fonts in `src/lib/fonts` from disk.
 
 ## Verification
 

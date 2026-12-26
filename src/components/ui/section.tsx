@@ -1,7 +1,5 @@
 import * as React from 'react'
 
-import { Reveal } from '@/components/motion/reveal'
-import { Eyebrow } from '@/components/ui/eyebrow'
 import { cn } from '@/lib/utils'
 
 type SectionProps = React.HTMLAttributes<HTMLElement> & {
@@ -10,61 +8,35 @@ type SectionProps = React.HTMLAttributes<HTMLElement> & {
 }
 
 /** Vertical rhythm + centered container for a page section. */
-const Section = React.forwardRef<HTMLElement, SectionProps>(({ className, tone = 'default', children, ...props }, ref) => (
-  <section
-    ref={ref}
-    className={cn('relative w-full py-16 md:py-24', tone === 'subtle' && 'border-y border-border bg-subtle', className)}
-    {...props}
-  >
-    <div className="container">{children}</div>
-  </section>
-))
-Section.displayName = 'Section'
-
-type SectionHeaderProps = {
-  eyebrow?: string
-  title: React.ReactNode
-  description?: React.ReactNode
-  align?: 'center' | 'left'
-  /** Id for the `<h2>`, so the section can point `aria-labelledby` at it. */
-  titleId?: string
-  /** Rendered beside the text on wide screens, e.g. an "All projects" link. */
-  action?: React.ReactNode
-  className?: string
-}
-
-/** Eyebrow + title + description, with a staggered entrance. */
-function SectionHeader({ eyebrow, title, description, align = 'center', titleId, action, className }: SectionHeaderProps) {
-  const text = (
-    <div className={cn('flex flex-col gap-3', align === 'center' ? 'mx-auto max-w-2xl items-center text-center' : 'max-w-2xl items-start')}>
-      {eyebrow && (
-        <Reveal>
-          <Eyebrow>{eyebrow}</Eyebrow>
-        </Reveal>
-      )}
-      <Reveal delay={0.05}>
-        <h2 id={titleId} className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          {title}
-        </h2>
-      </Reveal>
-      {description && (
-        <Reveal delay={0.1}>
-          <p className="text-base leading-relaxed text-muted-foreground md:text-lg">{description}</p>
-        </Reveal>
-      )}
-    </div>
-  )
-
-  if (!action) return <div className={cn('mb-10 md:mb-12', className)}>{text}</div>
-
+export function Section({ className, tone = 'default', children, ...props }: SectionProps) {
   return (
-    <div className={cn('mb-10 flex flex-col gap-5 md:mb-12 md:flex-row md:items-end md:justify-between', className)}>
-      {text}
-      <Reveal delay={0.15} className="shrink-0">
-        {action}
-      </Reveal>
+    <section className={cn('w-full py-20 md:py-28', tone === 'subtle' && 'bg-subtle', className)} {...props}>
+      <div className="container">{children}</div>
+    </section>
+  )
+}
+
+/** A section's `<h2>`, with an optional link on the same line. */
+export function SectionTitle({ id, action, className, children }: { id?: string; action?: React.ReactNode; className?: string; children: React.ReactNode }) {
+  return (
+    <div className={cn('mb-10 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 md:mb-14', className)}>
+      <h2 id={id} className="text-4xl font-semibold tracking-[-0.035em] md:text-5xl">
+        {children}
+      </h2>
+      {action}
     </div>
   )
 }
 
-export { Section, SectionHeader }
+/** Top of every page but the homepage: a large title, one paragraph, and whatever the page adds below. */
+export function PageHeader({ id, title, lead, children, className }: { id?: string; title: React.ReactNode; lead?: React.ReactNode; children?: React.ReactNode; className?: string }) {
+  return (
+    <header className={cn('enter-group pb-14 pt-16 md:pb-20 md:pt-28', className)}>
+      <h1 id={id} className="max-w-[14ch] text-[clamp(2.75rem,9vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.045em]">
+        {title}
+      </h1>
+      {lead && <p className="mt-7 max-w-2xl text-xl leading-relaxed text-muted-foreground md:mt-9 md:text-2xl md:leading-snug">{lead}</p>}
+      {children}
+    </header>
+  )
+}

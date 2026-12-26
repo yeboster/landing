@@ -26,10 +26,10 @@ export function CopyEmail() {
   }
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card py-2 pl-4 pr-2 shadow-sm">
+    <div className="mt-2 flex flex-wrap items-center gap-x-2">
       <a
         href={`mailto:${site.email}`}
-        className="min-w-0 truncate py-1.5 font-mono text-sm text-foreground transition-colors hover:text-brand-ink"
+        className="min-w-0 rounded-sm py-1.5 text-lg underline decoration-tint-strong underline-offset-[6px] transition-colors hover:decoration-current"
       >
         {site.email}
       </a>

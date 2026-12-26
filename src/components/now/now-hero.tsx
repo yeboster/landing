@@ -1,45 +1,34 @@
-import { Clock } from 'lucide-react'
-
-import { HeroGlow } from '@/components/about/hero-glow'
-import { RevealGroup, RevealItem } from '@/components/motion/reveal'
-import { Eyebrow } from '@/components/ui/eyebrow'
+import { PageHeader } from '@/components/ui/section'
 import { updated } from '@/content/now'
 
 import { ParisNow } from './paris-now'
 
 export function NowHero() {
   return (
-    <section aria-labelledby="now-title" className="relative overflow-hidden pb-10 pt-28 md:pb-20 md:pt-40">
-      <HeroGlow />
-
-      <RevealGroup immediate interval={0.06} className="container relative">
-        <RevealItem>
-          <Eyebrow>Now</Eyebrow>
-        </RevealItem>
-        <RevealItem as="h1" id="now-title" className="mt-6 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl">
-          What I&apos;m focused on <em className="font-serif font-normal italic text-brand-ink">now</em>.
-        </RevealItem>
-        <RevealItem as="p" className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-          A snapshot of my work, side projects and current stack, in the spirit of{' '}
-          <a
-            href="https://nownownow.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-brand"
-          >
-            nownownow.com
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-          .
-        </RevealItem>
-        <RevealItem className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+    <div className="container">
+      <PageHeader
+        title="What I'm focused on now"
+        lead={
+          <>
+            A snapshot of my work, side projects and current stack, in the spirit of{' '}
+            <a
+              href="https://nownownow.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground underline decoration-tint-strong underline-offset-[6px] transition-colors hover:decoration-current"
+            >
+              nownownow.com
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            .
+          </>
+        }
+      >
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-2 text-lg">
           <ParisNow />
-          <p className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
-            <Clock className="size-3.5" aria-hidden />
-            Updated {updated}
-          </p>
-        </RevealItem>
-      </RevealGroup>
-    </section>
+          <p className="text-muted-foreground">Updated {updated}</p>
+        </div>
+      </PageHeader>
+    </div>
   )
 }

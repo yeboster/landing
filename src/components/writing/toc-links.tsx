@@ -38,7 +38,7 @@ export function TocLinks({ items, spy = false }: { items: Heading[]; spy?: boole
   }, [items, spy])
 
   return (
-    <ol className="space-y-1 border-l border-border text-sm">
+    <ol className="space-y-1 border-l border-border text-base">
       {items.map((item) => {
         const active = item.id === activeId
         return (

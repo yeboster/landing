@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Instrument_Serif, JetBrains_Mono } from 'next/font/google'
+import { JetBrains_Mono, Schibsted_Grotesk } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme-provider'
-import { ScrollProgress } from '@/components/scroll-progress'
 import { CommandPaletteHost } from '@/components/command-palette-host'
-import { Cursor } from '@/components/cursor'
 import { KonamiMatrix } from '@/components/konami-matrix'
 import { Footer } from './footer'
 import Navbar from './navbar'
@@ -11,10 +9,9 @@ import { getPosts } from '@/lib/writing'
 import { defaultTitle, feedAlternates, personId, site, siteUrl } from '@/lib/site'
 import './globals.css'
 
-const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
-// Accent face for one emphasised word per heading, not for body copy.
-const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' })
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' })
+const sans = Schibsted_Grotesk({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
+// Terminal and code only, so it is not worth a preload.
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap', preload: false })
 
 const description = `${site.pitch} ${site.role} at ${site.company} in ${site.location}.`
 
@@ -41,7 +38,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#faf9fb' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
     { media: '(prefers-color-scheme: dark)', color: '#14101a' },
   ],
 }
@@ -66,7 +63,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const posts = getPosts()
 
   return (
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${sans.variable} ${mono.variable}`}>
       <head>
         {/* Before first paint: the theme, and which modifier key the search shortcut shows. */}
         <script dangerouslySetInnerHTML={{ __html: `(function(){var c=document.documentElement.classList,t;try{t=localStorage.getItem('theme')}catch(e){}if(t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches))c.add('dark');if(!/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent))c.add('ctrl-key')})()` }} />
@@ -75,8 +72,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="font-sans">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-lg">Skip to content</a>
         <ThemeProvider>
-          <ScrollProgress />
-          <Cursor />
           <CommandPaletteHost posts={posts} />
           <KonamiMatrix />
           <div className="flex min-h-screen flex-col bg-background text-foreground transition-colors duration-300">
@@ -86,7 +81,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </div>
           <Footer />
         </ThemeProvider>
-        <div className="grain" aria-hidden="true" />
       </body>
     </html>
   )

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, FolderGit2, Star, Users } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 
 import { onceInView } from '@/components/in-view'
 import { timeoutSignal } from '@/components/timeout-signal'
@@ -13,9 +13,9 @@ type Stats = { public_repos: number; followers: number; stars: number }
 type State = { status: 'loading' } | { status: 'ready'; stats: Stats } | { status: 'error' }
 
 const STATS = [
-  { key: 'public_repos', label: 'Repos', icon: <FolderGit2 /> },
-  { key: 'followers', label: 'Followers', icon: <Users /> },
-  { key: 'stars', label: 'Stars', icon: <Star /> },
+  { key: 'public_repos', label: 'Repos' },
+  { key: 'followers', label: 'Followers' },
+  { key: 'stars', label: 'Stars' },
 ] as const
 
 /**
@@ -52,8 +52,8 @@ export function GithubStats() {
 
   if (state.status === 'error') {
     return (
-      <div className="flex min-h-[108px] flex-col items-start justify-center gap-3 rounded-2xl border border-dashed border-border bg-subtle px-5 py-4">
-        <p className="text-sm text-muted-foreground">Live stats are unavailable right now.</p>
+      <div className="flex min-h-[90px] flex-col items-start justify-center gap-2 border-t border-foreground/15 pt-4">
+        <p className="text-muted-foreground">Live stats are unavailable right now.</p>
         <a
           href={site.socials.github}
           target="_blank"
@@ -72,17 +72,14 @@ export function GithubStats() {
 
   return (
     <div>
-      <dl ref={ref} className="grid grid-cols-3 gap-3" aria-busy={loading || undefined}>
-        {STATS.map(({ key, label, icon }) => (
+      <dl ref={ref} className="grid grid-cols-3 gap-6 border-t border-foreground/15" aria-busy={loading || undefined}>
+        {STATS.map(({ key, label }) => (
           // dt comes first for assistive tech; `order` puts the number on top.
-          <div key={key} className="flex min-w-0 flex-col rounded-2xl border border-border bg-subtle px-2 py-4 sm:px-3 lg:px-4">
-            <span aria-hidden="true" className="order-1 text-brand-ink [&_svg]:size-4">
-              {icon}
-            </span>
-            <dt className="order-3 mt-1 text-[11px] text-muted-foreground sm:text-xs">{label}</dt>
-            <dd className="order-2 mt-2 text-2xl font-semibold tabular-nums tracking-tight">
+          <div key={key} className="flex min-w-0 flex-col pt-4">
+            <dt className="order-2 text-muted-foreground">{label}</dt>
+            <dd className="order-1 text-4xl font-semibold tabular-nums tracking-[-0.03em] md:text-5xl">
               {loading ? (
-                <span className="block h-8 w-12 animate-pulse rounded-md bg-muted" aria-hidden="true" />
+                <span className="my-[0.1em] block h-[0.8em] w-[1.4em] animate-pulse bg-foreground/10" aria-hidden="true" />
               ) : (
                 <Count value={state.stats[key]} animate={inView && !reduce} />
               )}

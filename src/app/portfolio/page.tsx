@@ -1,13 +1,11 @@
 import type { Metadata } from 'next'
 
-import { Reveal, RevealGroup, RevealItem } from '@/components/motion/reveal'
-import { ContactCta } from '@/components/portfolio/contact-cta'
+import { ClosingBand } from '@/components/chrome/closing-band'
 import { DayJob } from '@/components/portfolio/day-job'
-import { PortfolioHero } from '@/components/portfolio/portfolio-hero'
-import { ProjectCard } from '@/components/portfolio/project-card'
-import { ProfileLinks } from '@/components/portfolio/profile-links'
+import { ProjectFeature } from '@/components/portfolio/project-feature'
+import { ProjectRows } from '@/components/portfolio/project-rows'
 import { StackGrid } from '@/components/portfolio/stack-grid'
-import { Section, SectionHeader } from '@/components/ui/section'
+import { PageHeader, Section, SectionTitle } from '@/components/ui/section'
 import { pageMetadata } from '@/lib/metadata'
 import { caseStudySlugs } from '@/lib/projects'
 import { projects } from '@/lib/projects-data'
@@ -21,53 +19,41 @@ export const metadata: Metadata = pageMetadata({
 
 export default function PortfolioPage() {
   const caseStudies = new Set(caseStudySlugs())
-  const featured = projects.find((project) => project.featured)
-  // Projects with a write-up lead: there is more to read behind them.
-  const rest = projects
-    .filter((project) => project !== featured)
-    .sort((a, b) => Number(caseStudies.has(b.slug)) - Number(caseStudies.has(a.slug)))
-  const caseStudyCount = projects.filter((project) => caseStudies.has(project.slug)).length
+  const written = projects.filter((project) => caseStudies.has(project.slug))
+  const rest = projects.filter((project) => !caseStudies.has(project.slug))
 
   return (
-    <main className="-mt-16 flex-1 overflow-hidden">
-      <PortfolioHero projectCount={projects.length} caseStudyCount={caseStudyCount} />
+    <main className="flex-1">
+      <div className="container">
+        <PageHeader
+          title="Things I've built"
+          lead="From Rust smart contracts to a GitOps Kubernetes cluster. Case studies cover the decisions behind the work; the rest link straight to the code or the live product."
+        />
 
-      <section aria-labelledby="projects-title" className="pb-16 md:pb-24">
-        <div className="container">
-          <Reveal className="mb-4 lg:mb-6">
-            <h2 id="projects-title" className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              Day job and projects
-            </h2>
-          </Reveal>
-
-          <Reveal className="mb-4 lg:mb-6">
-            <DayJob />
-          </Reveal>
-
-          {featured && (
-            <Reveal className="mb-4 lg:mb-6">
-              <ProjectCard project={featured} hasCaseStudy={caseStudies.has(featured.slug)} featured />
-            </Reveal>
-          )}
-
-          <RevealGroup as="ul" className="grid gap-4 lg:grid-cols-3 lg:gap-6">
-            {rest.map((project) => (
-              <RevealItem as="li" key={project.slug}>
-                <ProjectCard project={project} hasCaseStudy={caseStudies.has(project.slug)} />
-              </RevealItem>
+        <section aria-labelledby="work-title">
+          <h2 id="work-title" className="sr-only">
+            Day job and case studies
+          </h2>
+          <DayJob />
+          <div className="mt-16 space-y-20 md:mt-20 md:space-y-24">
+            {written.map((project) => (
+              <ProjectFeature key={project.slug} project={project} wide />
             ))}
-          </RevealGroup>
+          </div>
+        </section>
+      </div>
 
-          <ProfileLinks />
-        </div>
-      </section>
+      <Section aria-labelledby="more-title">
+        <SectionTitle id="more-title">More code</SectionTitle>
+        <ProjectRows projects={rest} />
+      </Section>
 
       <Section tone="subtle" aria-labelledby="stack-title">
-        <SectionHeader eyebrow="Stack" title="What I work with" titleId="stack-title" />
+        <SectionTitle id="stack-title">What I work with</SectionTitle>
         <StackGrid />
       </Section>
 
-      <ContactCta />
+      <ClosingBand title="Have a project in mind?" />
     </main>
   )
 }

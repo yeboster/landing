@@ -3,23 +3,25 @@ import Link from 'next/link'
 
 import { cn } from '@/lib/utils'
 
-type Variant = 'primary' | 'brand' | 'secondary' | 'ghost'
+/** `light` and `outline` are for plum grounds. */
+type Variant = 'primary' | 'secondary' | 'ghost' | 'light' | 'outline'
 type Size = 'sm' | 'md' | 'lg' | 'icon'
 
 const base =
-  'group/button relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[transform,background-color,border-color,box-shadow,color] duration-300 ease-out-expo active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0'
+  'group/button relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[transform,background-color,border-color,color] duration-200 ease-out-expo active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-foreground text-background shadow-soft hover:-translate-y-0.5 hover:bg-brand hover:text-white hover:shadow-glow',
-  brand: 'bg-brand text-white shadow-soft hover:-translate-y-0.5 hover:bg-brand-strong hover:shadow-glow',
-  secondary: 'border border-border bg-card text-foreground shadow-sm hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-soft',
+  primary: 'bg-foreground text-background hover:bg-poster hover:text-white',
+  secondary: 'border border-foreground/25 text-foreground hover:border-foreground',
   ghost: 'text-muted-foreground hover:bg-muted hover:text-foreground',
+  light: 'bg-white text-[#1a1320] hover:bg-[#f3dcf2]',
+  outline: 'border border-white/50 text-white hover:border-white hover:bg-white/10',
 }
 
 const sizes: Record<Size, string> = {
   sm: 'h-9 px-4 text-sm',
   md: 'h-11 px-6 text-sm',
-  lg: 'h-12 px-7 text-base',
+  lg: 'h-[3.25rem] px-7 text-[17px]',
   icon: 'size-10',
 }
 

@@ -1,26 +1,15 @@
-import { RevealGroup, RevealItem } from '@/components/motion/reveal'
-import { Card, CardIcon } from '@/components/ui/card'
-
 import { skills } from './data'
-import { TagList } from './tag-list'
 
 export function StackGrid() {
   return (
-    <RevealGroup as="ul" className="grid gap-6 md:grid-cols-3">
-      {skills.map(({ icon: Icon, title, description, tags }) => (
-        <RevealItem as="li" key={title}>
-          <Card className="group flex h-full flex-col p-6 md:p-6">
-            <div className="flex items-center gap-3">
-              <CardIcon>
-                <Icon aria-hidden />
-              </CardIcon>
-              <h3 className="font-semibold">{title}</h3>
-            </div>
-            <p className="mt-4 grow text-sm leading-relaxed text-muted-foreground">{description}</p>
-            <TagList tags={tags} className="mt-4" />
-          </Card>
-        </RevealItem>
+    <ul className="grid gap-x-12 gap-y-10 md:grid-cols-3">
+      {skills.map(({ title, description, tags }) => (
+        <li key={title} className="border-t-2 border-foreground pt-5">
+          <h3 className="text-2xl font-semibold tracking-[-0.02em]">{title}</h3>
+          <p className="mt-2 text-lg leading-relaxed text-muted-foreground">{description}</p>
+          <p className="mt-3 font-medium">{tags.join(', ')}</p>
+        </li>
       ))}
-    </RevealGroup>
+    </ul>
   )
 }

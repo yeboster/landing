@@ -28,38 +28,29 @@ const config: Config = {
         brand: {
           /** Fills and decoration. Same hue in both themes. */
           DEFAULT: token('brand'),
-          /** Hover/pressed state for brand fills. */
-          strong: token('brand-strong'),
           /** Brand-colored text; lighter in dark mode to keep WCAG AA. */
           ink: token('brand-ink'),
-          /** Tinted surface behind brand content. */
-          soft: token('brand-soft'),
+        },
+        /** The text colour, thinned: hovers and underlines that work on paper and on plum alike. */
+        tint: {
+          DEFAULT: 'color-mix(in srgb, currentColor 12%, transparent)',
+          strong: 'color-mix(in srgb, currentColor 40%, transparent)',
+        },
+        /** Flat plum ground of the hero and closing band; use the `poster` class, which sets the text too. */
+        poster: {
+          DEFAULT: token('poster'),
+          disc: token('poster-disc'),
         },
       },
       fontFamily: {
         sans: ['var(--font-sans)', ...fontFamily.sans],
-        serif: ['var(--font-serif)', ...fontFamily.serif],
         mono: ['var(--font-mono)', ...fontFamily.mono],
       },
-      borderRadius: {
-        '4xl': '2rem',
-      },
       boxShadow: {
-        soft: '0 1px 2px 0 rgb(0 0 0 / 0.04), 0 8px 24px -8px rgb(0 0 0 / 0.08)',
-        lift: '0 2px 4px 0 rgb(0 0 0 / 0.04), 0 24px 48px -16px rgb(0 0 0 / 0.16)',
-        glow: '0 0 0 1px rgb(var(--brand) / 0.15), 0 12px 40px -12px rgb(var(--brand) / 0.5)',
+        lift: '0 2px 4px 0 rgb(0 0 0 / 0.04), 0 24px 48px -16px rgb(0 0 0 / 0.24)',
       },
       transitionTimingFunction: {
         'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)',
-      },
-      keyframes: {
-        'pulse-dot': {
-          '0%, 100%': { opacity: '1', transform: 'scale(1)' },
-          '50%': { opacity: '0.5', transform: 'scale(0.85)' },
-        },
-      },
-      animation: {
-        'pulse-dot': 'pulse-dot 2s ease-in-out infinite',
       },
     },
   },

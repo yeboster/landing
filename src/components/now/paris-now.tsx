@@ -40,10 +40,9 @@ const timeFormatter = new Intl.DateTimeFormat('en-GB', {
 })
 
 /**
- * Live pill: pulsing dot + Paris local time (ticking every second) + current
+ * Live line: Paris local time (ticking every second) + current
  * weather from /api/paris-weather. Fetch failures degrade silently and never
- * render an error state, same philosophy as GithubStats. The dot's ping is a
- * CSS animation, so the global reduced-motion rule stills it.
+ * render an error state, same philosophy as GithubStats.
  */
 export function ParisNow() {
   const [time, setTime] = useState<string | null>(null)
@@ -77,18 +76,18 @@ export function ParisNow() {
   }, [])
 
   return (
-    <div className="inline-flex h-9 items-center gap-3 rounded-full border border-border bg-card/70 px-4 text-sm text-muted-foreground shadow-sm backdrop-blur">
+    <div className="inline-flex items-center gap-3">
       <span className="relative flex size-2" aria-hidden>
         <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-75" />
         <span className="relative inline-flex size-2 rounded-full bg-brand" />
       </span>
-      <span className="font-medium text-foreground">Paris</span>
+      <span className="font-semibold">Paris</span>
       {/* Server and first client render show a placeholder so hydration matches. */}
-      <span className="font-mono tabular-nums">{time ?? '--:--:--'}</span>
+      <span className="tabular-nums">{time ?? '--:--:--'}</span>
       {weather && (
         <span className="flex items-center gap-1.5">
           <span aria-hidden>{weather.emoji}</span>
-          <span className="font-mono tabular-nums text-foreground">{weather.temp}°C</span>
+          <span className="tabular-nums">{weather.temp}°C</span>
           <span className="hidden sm:inline">{weather.label}</span>
         </span>
       )}

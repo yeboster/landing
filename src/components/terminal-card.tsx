@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { onceInView } from '@/components/in-view'
-import { Reveal } from '@/components/motion/reveal'
 import { useReducedMotion } from '@/components/use-reduced-motion'
 import { site } from '@/lib/site'
 
@@ -210,81 +209,80 @@ export function TerminalCard() {
   }
 
   return (
-    <Reveal>
-      {/* Clicking anywhere in the window focuses the prompt, like a real terminal.
-          The input itself stays the keyboard target, so this needs no key handler. */}
-      <div
-        ref={cardRef}
-        onClick={() => {
-          // Focusing the prompt would clear text the visitor just selected to copy.
-          if (window.getSelection()?.toString()) return
-          inputRef.current?.focus()
-        }}
-        className="overflow-hidden rounded-3xl border border-border bg-card font-mono text-sm text-foreground shadow-soft transition-shadow duration-300 focus-within:shadow-glow"
-      >
-        <div className="flex items-center gap-2 border-b border-border bg-subtle px-4 py-3">
-          <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground/15" />
-          <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground/15" />
-          <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground/15" />
-          <span className="ml-3 text-xs text-muted-foreground">marco@bon.so ~ zsh</span>
-        </div>
-        <div ref={scrollRef} className="h-72 overflow-y-auto overscroll-contain px-5 py-4 leading-relaxed">
-          {/* Announces command output. Off while the intro types itself out, letter by letter. */}
-          <div role="log" aria-live={ready ? 'polite' : 'off'} aria-label="Terminal output" className="space-y-1">
-            {lines.map((line, i) => (
-              <div
-                key={i}
-                className={line.type === 'cmd' ? 'flex gap-2 text-foreground' : 'whitespace-pre-wrap break-words text-muted-foreground'}
-              >
-                {line.type === 'cmd' && (
-                  <span aria-hidden="true" className="text-brand-ink">
-                    ❯
-                  </span>
-                )}
-                <span>{line.text}</span>
-              </div>
-            ))}
-          </div>
-          {ready && (
-            <div className="mt-1 flex items-center gap-2">
-              <span aria-hidden="true" className="text-brand-ink">
-                ❯
-              </span>
-              <input
-                ref={inputRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                className="flex-1 bg-transparent text-foreground caret-brand outline-none placeholder:text-muted-foreground/60"
-                placeholder="help"
-                aria-label="Terminal input"
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-              />
-            </div>
-          )}
-        </div>
-        {/* Its own click handling: tapping a command must not focus the prompt, which opens the phone keyboard. */}
-        <div
-          role="group"
-          aria-label="Quick commands"
-          onClick={(e) => e.stopPropagation()}
-          className="flex flex-wrap gap-2 border-t border-border bg-subtle px-4 py-3"
-        >
-          {QUICK_COMMANDS.map((command) => (
-            <button
-              key={command}
-              type="button"
-              disabled={!ready}
-              onClick={() => runCommand(command)}
-              className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors duration-200 hover:border-brand/40 hover:text-brand-ink disabled:opacity-50"
+    // Clicking anywhere in the window focuses the prompt, like a real terminal.
+    // The input itself stays the keyboard target, so this needs no key handler.
+    // The `dark` scope keeps it a dark window in both themes while using the tokens.
+    <div
+      ref={cardRef}
+      onClick={() => {
+        // Focusing the prompt would clear text the visitor just selected to copy.
+        if (window.getSelection()?.toString()) return
+        inputRef.current?.focus()
+      }}
+      className="dark overflow-hidden rounded-xl bg-background font-mono text-[15px] text-foreground ring-1 ring-border"
+    >
+      <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+        <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground/15" />
+        <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground/15" />
+        <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground/15" />
+        <span className="ml-3 text-xs text-muted-foreground">marco@bon.so ~ zsh</span>
+      </div>
+      <div ref={scrollRef} className="h-80 overflow-y-auto overscroll-contain px-5 py-4 leading-relaxed">
+        {/* Announces command output. Off while the intro types itself out, letter by letter. */}
+        <div role="log" aria-live={ready ? 'polite' : 'off'} aria-label="Terminal output" className="space-y-1">
+          {lines.map((line, i) => (
+            <div
+              key={i}
+              className={line.type === 'cmd' ? 'flex gap-2 text-foreground' : 'whitespace-pre-wrap break-words text-muted-foreground'}
             >
-              {command}
-            </button>
+              {line.type === 'cmd' && (
+                <span aria-hidden="true" className="text-brand-ink">
+                  ❯
+                </span>
+              )}
+              <span>{line.text}</span>
+            </div>
           ))}
         </div>
+        {ready && (
+          <div className="mt-1 flex items-center gap-2">
+            <span aria-hidden="true" className="text-brand-ink">
+              ❯
+            </span>
+            <input
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              className="flex-1 bg-transparent text-foreground caret-brand outline-none placeholder:text-muted-foreground/60"
+              placeholder="help"
+              aria-label="Terminal input"
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+            />
+          </div>
+        )}
       </div>
-    </Reveal>
+      {/* Its own click handling: tapping a command must not focus the prompt, which opens the phone keyboard. */}
+      <div
+        role="group"
+        aria-label="Quick commands"
+        onClick={(e) => e.stopPropagation()}
+        className="flex flex-wrap gap-x-1 border-t border-border px-3 py-2.5"
+      >
+        {QUICK_COMMANDS.map((command) => (
+          <button
+            key={command}
+            type="button"
+            disabled={!ready}
+            onClick={() => runCommand(command)}
+            className="rounded px-2.5 py-1.5 text-sm text-brand-ink transition-colors duration-200 hover:bg-tint disabled:opacity-50"
+          >
+            {command}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }

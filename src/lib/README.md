@@ -3,7 +3,7 @@
 ## Overview
 
 Shared, framework-level helpers for the Next.js site: the canonical site identity
-(`site.ts`), shared motion variants (`motion.ts`), the Tailwind class merger
+(`site.ts`), the Tailwind class merger
 (`utils.ts`), a small React-element Markdown renderer (`markdown.tsx`), a
 frontmatter parser (`frontmatter.ts`), the Markdown collection loader
 (`content.ts`) behind the indexes for writing posts (`writing.ts`, `post.ts`) and
@@ -21,20 +21,15 @@ Content files read through `content.ts` live outside this package in
 - `siteUrl` — `'https://bon.so'` [site.ts:siteUrl]
 - `site` — `as const` identity object: `siteUrl`, `name`, `person`, `role`, `pitch`,
   `company`, `location`, `timezone`, `email`, `booking`, `tagline`, `responseTime`,
-  `availability { label, detail }`, `engagements` (string list), `resumePath`,
+  `availability { label }`, `engagements` (string list), `resumePath`,
   `socials { github, gitlab, twitter, linkedin }` [site.ts:site]
 - `defaultTitle` — `` `${site.person} — ${site.role}` `` [site.ts:defaultTitle]
 - `personId` — `` `${siteUrl}/#person` ``, the `@id` shared by the Person and author JSON-LD [site.ts:personId]
 - `feedAlternates` — `{ 'application/rss+xml': [{ url: '/writing/rss.xml', title }] }` for `metadata.alternates.types`; every route that sets `alternates` passes it again [site.ts:feedAlternates]
 
-### Styling and motion — `utils.ts`, `motion.ts`
+### Styling — `utils.ts`
 
 - `cn(...inputs: ClassValue[]): string` — `twMerge(clsx(inputs))` (packages `clsx`, `tailwind-merge`) [utils.ts:cn]
-- `ease` — `[0.16, 1, 0.3, 1] as const` [motion.ts:ease]
-- `duration` — `{ fast: 0.3, base: 0.6, slow: 0.9 } as const` [motion.ts:duration]
-- `easing` — the same curve as a CSS `cubic-bezier()` string [motion.ts:easing]
-- `Entrance` — type, a CSS transform a scroll-in entrance starts from [motion.ts:Entrance]
-- `fadeUp`, `fadeIn`, `scaleIn` — `Entrance` values [motion.ts:fadeUp] [motion.ts:fadeIn] [motion.ts:scaleIn]
 
 ### Markdown — `frontmatter.ts`, `markdown.tsx`
 
@@ -79,7 +74,7 @@ Content files read through `content.ts` live outside this package in
 
 - `ProjectLinkKind` — type `'website' | 'source'` [projects-data.ts:ProjectLinkKind]
 - `ProjectLink` — interface `{ kind: ProjectLinkKind; label: string; href: string }` [projects-data.ts:ProjectLink]
-- `Project` — interface with `slug`, `title`, `description`, `alt`, `tags`, and optional `href` with `hrefKind`, `image` (`StaticImageData`), `icon` (`LucideIcon`), `liveUrl`, `role`, `featured`, `highlight` [projects-data.ts:Project]
+- `Project` — interface with `slug`, `title`, `description`, `tags`, and optional `href` with `hrefKind`, `liveUrl`, `role`, `highlight` [projects-data.ts:Project]
 - `projects: Project[]` — static list (slugs `meta-names`, `jokehub`, `todoist-actions`, `gitops-k8s-cluster`) [projects-data.ts:projects]
 - `highlightedProjects` — `projects.filter((project) => project.highlight)` [projects-data.ts:highlightedProjects]
 - `projectLinks(project: Project): ProjectLink[]` [projects-data.ts:projectLinks]
@@ -89,7 +84,7 @@ Content files read through `content.ts` live outside this package in
 
 - `size` — `{ width: 1200, height: 630 }` [og.tsx:size]
 - `contentType` — `'image/png'` [og.tsx:contentType]
-- `ogImage({ title: string; subtitle?: string; eyebrow?: string; picture?: { file, type } })` — async; `picture` is a file in `public/images`, shown on a white tile; returns a `next/og` `ImageResponse` card using `site.person`, the `siteUrl` host, `title`, optional `subtitle`, and `` `${site.role} at ${site.company}` `` / `site.name` [og.tsx:ogImage]
+- `ogImage({ title: string; subtitle?: string; eyebrow?: string })` — a `next/og` `ImageResponse` card on the poster ground: `site.person`, `eyebrow`, `title`, `subtitle`, then the `siteUrl` host with the role and company, beside the logo mark [og.tsx:ogImage]
 
 No subdirectories.
 
@@ -119,20 +114,17 @@ No subdirectories.
 - Lists: lines indented by two spaces or a tab below a marker belong to that item (wrapped text, nested lists, paragraphs, code). Blank lines between items keep one list, and a numbered list keeps its first number through `start`. A numbered line interrupts a paragraph only when it is `1.` [markdown.tsx:parse] [markdown.tsx:interrupts]
 - `openGraph` and `twitter` from `metadata.ts` carry no `images` key, which would switch off the route's `opengraph-image.tsx`. `siteName`, `locale` and the Twitter handle repeat the values in `src/app/layout.tsx`, because Next replaces these objects instead of merging them [metadata.ts:pageMetadata]
 - `projectLinks` puts `website` links before `source` links. The primary link (`href`) is labelled from `linkLabels[project.hrefKind]`; when `liveUrl` is set, a second link is added with kind and label always `'website'`. With neither, as for a private repository, the list is empty [projects-data.ts:projectLinks]
-- OG title `fontSize` is 68 when `title.length > 20`, otherwise 92 [og.tsx:titleSize]
-- If either font fetch fails, `loadFonts` returns `undefined` and `ImageResponse` is created without `fonts` [og.tsx:loadFonts] [og.tsx:ogImage]
+- OG titles longer than 20 characters are set at 68px, others at 128px, in a 630px column that keeps clear of the mark [og.tsx:titleSize]
+- The OG colours and the mark's geometry repeat `globals.css` and `components/ui/mark.tsx`, because Satori reads neither CSS variables nor Tailwind classes [og.tsx:color] [og.tsx:mark]
 
 ## Side Effects
 
 - Filesystem (sync): `readdirSync` / `readFileSync(..., 'utf8')` of `join(process.cwd(), 'src/content/writing')`, on every `getPosts` / `getPost` call [writing.ts:POSTS_DIR] [content.ts:loadEntries]
 - Filesystem (sync): `readdirSync` / `readFileSync(..., 'utf8')` of `join(process.cwd(), 'src/content/projects')`, on every `getCaseStudies` / `getCaseStudy` / `caseStudySlugs` call [projects.ts:PROJECTS_DIR] [content.ts:loadEntries]
-- Filesystem (module load): `readFileSync(join(process.cwd(), 'public/images/logo-light.svg'))`, base64-inlined as a data URI [og.tsx:logo]; a card's `picture` is read the same way when it renders [og.tsx:inline]
-- Network: `fetch` of `https://github.com/rsms/inter/raw/v3.19/docs/font-files/Inter-Bold.woff` and `.../Inter-Regular.woff` [og.tsx:loadFonts]
-- Module-level cache: `fontsPromise ??= loadFonts()` is reused across `ogImage` calls, including a cached `undefined` after a failure [og.tsx:fontsPromise] [og.tsx:ogImage]
-- Environment: reads `process.env.NODE_ENV` [content.ts:includeDrafts]; resolves paths from `process.cwd()` [writing.ts:POSTS_DIR] [projects.ts:PROJECTS_DIR] [og.tsx:logo]
-- Static image imports from `public/images/` (`meta-names.png`, `kubernetes.png`, `todoist-actions.png`) [projects-data.ts:projects]
+- Filesystem (module load): `readFileSync` of `src/lib/fonts/schibsted-grotesk-{400,700}.woff`, Schibsted Grotesk under the SIL Open Font License (`fonts/OFL.txt`) [og.tsx:fonts]
+- Environment: reads `process.env.NODE_ENV` [content.ts:includeDrafts]; resolves paths from `process.cwd()` [writing.ts:POSTS_DIR] [projects.ts:PROJECTS_DIR] [og.tsx:read]
 - Rendered Markdown `<img>` elements use `loading="lazy"` and `decoding="async"`; the browser fetches their srcs [markdown.tsx:inline] [markdown.tsx:Markdown]
-- `site.ts`, `metadata.ts`, `motion.ts`, `utils.ts`, `frontmatter.ts`, `post.ts`: None
+- `site.ts`, `metadata.ts`, `utils.ts`, `frontmatter.ts`, `post.ts`: None
 
 ## Verification
 

@@ -2,9 +2,9 @@
 
 ## Overview
 
-The site's React components. This directory holds 28 shared files (plus tests): the theme provider, the command palette and its store, the interactive and animated effects (cursor, aurora, dot grid, tilt, scramble, split and rotating text), the terminal card, GitHub stats, and the Konami-code Matrix easter egg. Page-specific sections live in the subdirectories below. Every export is named. Most files here are client components (`'use client'`); the exceptions are `availability-badge.tsx`, `split-text.tsx` and the plain helpers `copy-text.ts`, `in-view.ts`, `scroll-lock.ts`, `spring.ts` and `timeout-signal.ts`.
+The site's React components. This directory holds the shared interactive files: the theme provider, the command palette and its store, the page transition, the terminal card, GitHub stats and the Konami-code Matrix easter egg, plus small helpers. Page sections live in the subdirectories below. Every export is named.
 
-There is no animation library: effects use CSS, `element.animate()` and the small spring in `spring.ts`. The components on every page join classes with `clsx`, not `cn`, which keeps `tailwind-merge` (about 8 kB) off routes that do not need it.
+There is no animation library: motion is CSS in `src/app/globals.css`, and `element.animate()` or `requestAnimationFrame` where a value has to be computed. The components on every page join classes with `clsx`, not `cn`, which keeps `tailwind-merge` (about 8 kB) off routes that do not need it.
 
 ## Interface
 
@@ -20,26 +20,15 @@ There is no animation library: effects use CSS, `element.animate()` and the smal
 ### Helpers
 
 - `useReducedMotion(): boolean`: `false` for the server render and hydration, then the real setting. `[use-reduced-motion.ts:useReducedMotion]`
-- `createSpring(size, options, apply)` with `to`, `jump` and `stop`: a spring that writes to the DOM through `apply` and stops its frame loop once settled. `[spring.ts:createSpring]`
-- `watchView(element, handler) => stop` and `onceInView(element, callback) => stop`: one shared `IntersectionObserver`, one handler per element. `[in-view.ts:watchView]` `[in-view.ts:onceInView]`
+- `onceInView(element, callback) => stop`: runs `callback` once, when `element` first comes into view. `[in-view.ts:onceInView]`
+- `useHydrated(): boolean`: `false` on the server and until hydration. `[use-hydrated.ts:useHydrated]`
 - `usePresence(open, exitMs): boolean`: keeps an overlay mounted while its `.pop` exit transition (`globals.css`) plays. `[use-presence.ts:usePresence]`
 - `lockScroll() => release`: counted page-scroll lock for overlays. `[scroll-lock.ts:lockScroll]`
 - `copyText(text): Promise<boolean>`: clipboard write that resolves to `false` instead of throwing. `[copy-text.ts:copyText]`
 - `timeoutSignal(ms): AbortSignal`: aborts a fetch, body included, after `ms`. `[timeout-signal.ts:timeoutSignal]`
 
-### Effects and widgets
+### Widgets
 
-- `Aurora({ maxOffset? = 12, className? })`. `[aurora.tsx:Aurora]`
-- `DotGrid` (`forwardRef<DotGridHandle>`, no props) and `DotGridHandle { setPointer(x | null, y | null) }`. `[dot-grid.tsx:DotGrid]` `[dot-grid.tsx:DotGridHandle]`
-- `Cursor()`. `[cursor.tsx:Cursor]`
-- `TiltCard({ children, maxTilt? = 3, perspective? = 900, surface? = false, className? })`. `[tilt-card.tsx:TiltCard]`
-- `MagneticLink({ href, children, variant? = 'primary', size? = 'lg', className? })`. `[magnetic-link.tsx:MagneticLink]`
-- `ScrollProgress()`. `[scroll-progress.tsx:ScrollProgress]`
-- Text effects:
-  - `SplitText({ text, stagger?, by? = 'word', gradient? = false, className? })` `[split-text.tsx:SplitText]`
-  - `RotatingText({ words, className? })` `[rotating-text.tsx:RotatingText]`
-  - `ScrambleText({ text, className? })` `[scramble-text.tsx:ScrambleText]`
-- `AvailabilityBadge()`: shows `site.availability.label`. `[availability-badge.tsx:AvailabilityBadge]`
 - `TerminalCard()`: an interactive terminal with a fixed command set. `[terminal-card.tsx:TerminalCard]`
 - `GithubStats()`. `[github-stats.tsx:GithubStats]`
 - `KonamiMatrix()` and `MatrixRain({ onDismiss })`. `[konami-matrix.tsx:KonamiMatrix]` `[matrix-rain.tsx:MatrixRain]`
@@ -47,14 +36,13 @@ There is no animation library: effects use CSS, `element.animate()` and the smal
 ### Subdirectories
 
 - [about](./about/README.md): sections for the about/résumé page and print-only pieces.
-- [chrome](./chrome/README.md): navigation link lists, `isActivePath`, and the command palette trigger and hint.
+- [chrome](./chrome/README.md): navigation link lists, `isActivePath`, the command palette trigger and hint, and the closing band.
 - [contact](./contact/README.md): contact page sections and the FormSubmit enquiry form.
 - [home](./home/README.md): home page sections and their copy in `data.ts`.
-- [motion](./motion/README.md): the `Reveal`, `RevealGroup` and `RevealItem` animation wrappers.
 - [now](./now/README.md): `/now` page sections, including the live Paris clock and weather.
 - [portfolio](./portfolio/README.md): portfolio and case-study components.
-- [ui](./ui/README.md): the `Button`, `ButtonLink`, `Card`, `Eyebrow`, `Logo`, `Section` and `SectionHeader` primitives.
-- [writing](./writing/README.md): writing index, post page components and `RSS_PATH`.
+- [ui](./ui/README.md): `Button`, `ButtonLink`, `ArrowLink`, `Availability`, `Mark`, `Section`, `SectionTitle` and `PageHeader`.
+- [writing](./writing/README.md): writing index and post page components.
 
 ## Invariants
 
@@ -66,13 +54,7 @@ There is no animation library: effects use CSS, `element.animate()` and the smal
 - `ThemeToggle` falls back to a plain `toggleTheme()` when reduced motion is on or `document.startViewTransition` is unavailable. `[theme-toggle.tsx:ThemeToggle]`
 - Reduced motion:
   - The local `useReducedMotion()` returns `false` for the server render and hydration, then the real value, and follows later changes. `[use-reduced-motion.ts:useReducedMotion]`
-  - `useReducedMotion()` disables or simplifies the effect in `Aurora`, `CommandPalette` (duration 0), `Cursor`, `DotGrid` (static draw), `MatrixRain` (skips the draw loop), `GithubStats`, `KonamiMatrix` (renders `null`), `MagneticLink`, `RotatingText`, `ScrollProgress` (renders `null`), `TerminalCard`, `ThemeToggle` and `TiltCard`. `[cursor.tsx:Cursor]` `[konami-matrix.tsx:KonamiMatrix]` `[scroll-progress.tsx:ScrollProgress]` `[dot-grid.tsx:DotGrid]`
-  - `ScrambleText` checks `matchMedia('(prefers-reduced-motion: reduce)')` directly. `[scramble-text.tsx:ScrambleText]`
-- Fine-pointer gating: `Aurora`, `Cursor`, `TiltCard` and `ScrambleText` require `matchMedia('(hover: hover) and (pointer: fine)')`. `[aurora.tsx:Aurora]` `[cursor.tsx:Cursor]` `[tilt-card.tsx:TiltCard]` `[scramble-text.tsx:ScrambleText]`
-- `Aurora` listens on its parent element (`ref.current?.parentElement`), not on itself. `[aurora.tsx:Aurora]`
-- `DotGrid` is `pointer-events-none`; its parent must forward coordinates through `setPointer` (`home/hero-stage.tsx` does this). `[dot-grid.tsx:DotGrid]`
-- `RotatingText` uses each word as a React key. It goes through the words once and stops on the first; the pace is set so that all movement fits in `MOTION_MS = 4800`, under the 5 s after which WCAG 2.2.2 asks for a pause control. `[rotating-text.tsx:RotatingText]`
-- `SplitText` caps the total stagger at `MAX_SPREAD = 0.3` s. Its motion is the CSS `.enter` entrance, so it needs no JavaScript. `[split-text.tsx:MAX_SPREAD]`
+  - `useReducedMotion()` disables or simplifies the effect in `CommandPalette` (duration 0), `MatrixRain` (skips the draw loop), `GithubStats`, `KonamiMatrix` (renders `null`), `TerminalCard` and `ThemeToggle`. `[konami-matrix.tsx:KonamiMatrix]`
 - `TerminalCard`:
   - keeps at most `MAX_HISTORY = 100` lines `[terminal-card.tsx:MAX_HISTORY]`
   - types at `TYPE_INTERVAL_MS = 18` per character `[terminal-card.tsx:TYPE_INTERVAL_MS]`
@@ -83,6 +65,7 @@ There is no animation library: effects use CSS, `element.animate()` and the smal
   - ignores keys typed into `INPUT`, `TEXTAREA` or contentEditable targets `[konami-matrix.tsx:KonamiMatrix]`
   - loads `./matrix-rain` with a plain `import()` when the code is entered; a failed load does nothing `[konami-matrix.tsx:KonamiMatrix]`
 - `MatrixRain` auto-dismisses after `AUTO_DISMISS_MS = 12000` and draws at 24 fps. It holds `lockScroll()` and keeps Tab on its exit button. `[matrix-rain.tsx:MatrixRain]`
+- `TerminalCard` carries the `dark` class, so it is dark in both themes. `[terminal-card.tsx:TerminalCard]`
 - `GithubStats` expects `{ public_repos, followers, stars }` (numbers). A response that is not OK, or none within 10 s, switches it to an error state that shows a link to `site.socials.github`. `[github-stats.tsx:GithubStats]`
 
 ## Side Effects
@@ -95,16 +78,12 @@ There is no animation library: effects use CSS, `element.animate()` and the smal
   - `<html>` class `dark` and `style.colorScheme` `[theme-provider.tsx:applyTheme]`; `ThemeProvider` also sets `style.colorScheme = readTheme()` on mount `[theme-provider.tsx:ThemeProvider]`
   - `<meta name="theme-color">` tags, set to `--background` on every theme change and navigation `[theme-provider.tsx:syncThemeColor]`
   - scroll position: `scrollTop = scrollHeight` whenever `lines` changes `[terminal-card.tsx:TerminalCard]`; `scrollIntoView({ block: 'nearest' })` on the highlighted option `[command-palette.tsx:CommandPalette]`
-  - `<html>` class `custom-cursor` `[cursor.tsx:Cursor]`
   - CSS vars `--tx`, `--ty` and `--tr` on `<html>`, a `<style>` element appended once to `document.head`, and `document.startViewTransition` `[theme-toggle.tsx:ThemeToggle]`
   - `document.body.style.overflow = 'hidden'` while at least one `lockScroll()` is held (palette, mobile menu, Matrix rain), plus `--scrollbar-gap` on `<html>` with the scrollbar's width, both restored after the last release `[scroll-lock.ts:lockScroll]`
 - Global listeners:
   - window `keydown` `[command-palette-host.tsx:CommandPaletteHost]` `[command-palette.tsx:CommandPalette]` `[konami-matrix.tsx:KonamiMatrix]` `[matrix-rain.tsx:MatrixRain]`
   - window `resize` `[matrix-rain.tsx:MatrixRain]`
-  - window `mousemove`, `mousedown` and `mouseup`, and document `mouseleave` and `mouseover` `[cursor.tsx:Cursor]`
-  - window `scroll` and `resize`, and a `ResizeObserver` on `<body>` `[scroll-progress.tsx:ScrollProgress]`
-  - parent-element `pointermove` and `pointerleave` `[aurora.tsx:Aurora]`
-  - MediaQueryList `change` `[use-reduced-motion.ts:useReducedMotion]` `[theme-provider.tsx:ThemeProvider]` `[cursor.tsx:Cursor]` `[tilt-card.tsx:TiltCard]` `[scramble-text.tsx:ScrambleText]`
+  - MediaQueryList `change` `[use-reduced-motion.ts:useReducedMotion]` `[theme-provider.tsx:ThemeProvider]`
 - Navigation:
   - `router.push` to `/`, `/portfolio`, `/about`, `/writing`, `/now`, `/contact` and `/writing/${slug}` `[command-palette.tsx:CommandPalette]`
   - `router.push(path)` for `open <target>` `[terminal-card.tsx:runCommand]`
@@ -116,10 +95,9 @@ There is no animation library: effects use CSS, `element.animate()` and the smal
   - `TerminalCard` focuses its input when the card is clicked `[terminal-card.tsx:TerminalCard]`
   - `MatrixRain` moves focus to its exit button and restores it on unmount `[matrix-rain.tsx:MatrixRain]`
 - Timers and animation frames:
-  - `setInterval`, cleared after one pass, and `setTimeout`: `[rotating-text.tsx:RotatingText]`
   - `setTimeout`: `[terminal-card.tsx:typeLine]` `[matrix-rain.tsx:MatrixRain]` `[command-palette.tsx:CommandPalette]` (2000 ms, cleared on unmount) `[timeout-signal.ts:timeoutSignal]`
-  - `requestAnimationFrame`: `[aurora.tsx:Aurora]` `[dot-grid.tsx:DotGrid]` `[matrix-rain.tsx:MatrixRain]` `[scramble-text.tsx:ScrambleText]` `[spring.ts:createSpring]` `[github-stats.tsx:Count]`
-- Canvas 2D drawing, plus `ResizeObserver`/`IntersectionObserver` in `DotGrid`. `[dot-grid.tsx:DotGrid]` `[matrix-rain.tsx:MatrixRain]`
+  - `requestAnimationFrame`: `[matrix-rain.tsx:MatrixRain]` `[github-stats.tsx:Count]`
+- Canvas 2D drawing `[matrix-rain.tsx:MatrixRain]`; an `IntersectionObserver` per watched element `[in-view.ts:onceInView]`.
 
 ## Verification
 

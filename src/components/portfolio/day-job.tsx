@@ -1,37 +1,34 @@
-import Link from 'next/link'
-import { ArrowRight, Building2 } from 'lucide-react'
-
-import { Card, CardIcon } from '@/components/ui/card'
+import { ArrowLink } from '@/components/ui/arrow-link'
 import { timeline } from '@/content/about'
 
 /**
- * The current job, above the side projects. Its code is not public, so it has no
- * project card, but without it this page would leave out most of the work.
+ * The current job, ahead of the side projects. Its code is not public, so there
+ * is nothing to draw or link to: what came out of it is set large instead.
  */
 export function DayJob() {
   const job = timeline.find((entry) => entry.current)
   if (!job) return null
   return (
-    <Card interactive className="group flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-5 md:p-6">
-      <CardIcon>
-        <Building2 aria-hidden />
-      </CardIcon>
-      <div className="min-w-0 grow">
-        <h3 className="font-semibold">
-          <Link
-            href="/about"
-            className="after:absolute after:inset-0 after:rounded-3xl after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-[var(--accent)]"
-          >
-            {job.role} at {job.org}
-            <span className="sr-only">: career details</span>
-          </Link>
-        </h3>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{[job.description, ...(job.highlights ?? [])].join(' ')}</p>
+    <article className="grid gap-x-14 gap-y-8 bg-subtle p-6 sm:p-10 lg:grid-cols-12 lg:p-14">
+      <div className="lg:col-span-5">
+        <h3 className="text-3xl font-semibold tracking-[-0.03em] md:text-5xl">{job.org}</h3>
+        <p className="mt-3 text-lg">
+          {job.role}, {job.period}
+        </p>
+        <p className="mt-3 max-w-md text-lg leading-relaxed text-muted-foreground">{job.description}</p>
+        <ArrowLink href="/about" className="mt-4 text-brand-ink">
+          Career so far
+        </ArrowLink>
       </div>
-      <span aria-hidden className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-brand-ink">
-        Career details
-        <ArrowRight className="size-3.5 transition-transform duration-300 ease-out-expo group-hover:translate-x-0.5" />
-      </span>
-    </Card>
+      {job.highlights && (
+        <ul className="divide-y divide-foreground/15 border-y border-foreground/15 lg:col-span-7 lg:self-center">
+          {job.highlights.map((highlight) => (
+            <li key={highlight} className="text-balance py-6 text-2xl font-semibold leading-tight tracking-[-0.02em] md:text-[2rem]">
+              {highlight}
+            </li>
+          ))}
+        </ul>
+      )}
+    </article>
   )
 }

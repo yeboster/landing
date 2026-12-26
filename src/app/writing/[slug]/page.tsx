@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { ClosingBand } from '@/components/chrome/closing-band'
 import { PostFooter } from '@/components/writing/post-footer'
 import { PostHeader } from '@/components/writing/post-header'
 import { TableOfContents, TableOfContentsDisclosure, TOC_MIN_HEADINGS } from '@/components/writing/table-of-contents'
@@ -57,6 +58,7 @@ export default async function PostPage({ params }: Props) {
           ) : null}
         </div>
       </div>
+      <ClosingBand title="Working on something like this?" />
     </main>
   )
 }

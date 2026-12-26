@@ -214,7 +214,7 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
       data-closing={closing}
       // Inert while it fades out, so a stray click or Tab cannot land in it.
       inert={!open}
-      className="pop fixed inset-0 z-[200] flex items-start justify-center bg-background/60 px-4 pt-[12vh] backdrop-blur-sm sm:pt-[16vh]"
+      className="pop fixed inset-0 z-[200] flex items-start justify-center bg-[#1a1320]/60 px-4 pt-[12vh] sm:pt-[16vh]"
       style={{ '--pop-ms': `${FADE_MS}ms` } as React.CSSProperties}
       onClick={closeCommandPalette}
       data-print="hide"
@@ -224,7 +224,7 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
-        className="pop w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-card shadow-lift ring-1 ring-foreground/5"
+        className="pop w-full max-w-xl overflow-hidden rounded-xl border border-border bg-card shadow-lift"
         style={{ '--pop-from': 'translateY(-6px) scale(0.98)' } as React.CSSProperties}
         onClick={(e) => e.stopPropagation()}
       >
@@ -243,7 +243,7 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
             aria-label="Search the site"
             autoComplete="off"
             spellCheck={false}
-            className="h-14 w-full bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
+            className="h-14 w-full bg-transparent text-lg text-foreground outline-none placeholder:text-muted-foreground"
           />
           {/* The only way out for a touch screen reader, which cannot reach the backdrop. */}
           <button
@@ -254,7 +254,7 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
             className="-mr-1.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground"
           >
             <X aria-hidden="true" className="size-4 sm:hidden" />
-            <kbd aria-hidden="true" className="hidden rounded-md border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+            <kbd aria-hidden="true" className="hidden rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs sm:inline">
               esc
             </kbd>
           </button>
@@ -271,7 +271,7 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
               <div
                 id={`${uid}-${group}`}
                 role="presentation"
-                className="px-3 pb-1 pt-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
+                className="px-3 pb-1 pt-2 text-sm text-muted-foreground"
               >
                 {group}
               </div>
@@ -290,7 +290,7 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
                     onMouseMove={() => !selected && setActiveIndex(index)}
                     onClick={() => runAction(action)}
                     className={clsx(
-                      'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-150',
+                      'flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-base transition-colors duration-150',
                       selected ? 'bg-muted text-foreground' : 'text-muted-foreground'
                     )}
                   >
@@ -309,7 +309,7 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
           ))}
         </div>
 
-        <div className="flex items-center gap-4 border-t border-border bg-subtle/60 px-4 py-2.5 font-mono text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-4 border-t border-border px-4 py-2.5 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <Kbd>↑</Kbd>
             <Kbd>↓</Kbd>
@@ -331,7 +331,7 @@ export function CommandPalette({ posts = [] }: { posts?: PostMeta[] }) {
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="inline-flex min-w-5 items-center justify-center rounded border border-border bg-card px-1 py-px font-mono text-[10px] text-muted-foreground">
+    <kbd className="inline-flex min-w-5 items-center justify-center rounded border border-border bg-card px-1 py-px text-xs text-muted-foreground">
       {children}
     </kbd>
   )

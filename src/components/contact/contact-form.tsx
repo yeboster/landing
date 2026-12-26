@@ -45,9 +45,9 @@ const typed = (form: HTMLFormElement): Draft => Object.fromEntries(FIELDS.map((f
 
 const control = cn(
   // The scroll margin keeps the label clear of the navbar when an invalid field is focused.
-  'block w-full scroll-mt-12 rounded-xl border border-border bg-background px-4 text-[15px] text-foreground shadow-sm',
-  'transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground hover:border-foreground/25',
-  'focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/20 focus-visible:outline-none',
+  'block w-full scroll-mt-12 rounded-md border border-foreground/30 bg-background px-4 text-[17px] text-foreground',
+  'transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground hover:border-foreground/60',
+  'focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40 focus-visible:outline-none',
   'aria-[invalid=true]:border-red-500/80 aria-[invalid=true]:focus:ring-red-500/20',
   'disabled:cursor-not-allowed disabled:opacity-60',
 )
@@ -71,7 +71,7 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-2 block text-sm font-medium text-foreground">
+      <label htmlFor={id} className="mb-2 block font-semibold">
         {label}
         {optional ? <span className="ml-1.5 font-normal text-muted-foreground">(optional)</span> : null}
       </label>
@@ -291,7 +291,7 @@ export function ContactForm({ topics }: { topics: Topic[] }) {
         <div
           ref={successRef}
           tabIndex={-1}
-          className="flex flex-col items-start gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-6 outline-none"
+          className="flex flex-col items-start gap-4 border-l-4 border-emerald-500 bg-background p-6 outline-none"
         >
           <span className="flex size-10 items-center justify-center rounded-full bg-emerald-500 text-white">
             <Check aria-hidden className="size-5" />
@@ -399,7 +399,7 @@ export function ContactForm({ topics }: { topics: Topic[] }) {
             footer={
               // Only worth showing once the limit is close enough to matter.
               messageLength > MAX.message * 0.8 ? (
-                <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+                <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
                   {messageLength.toLocaleString('en-US')}/{MAX.message.toLocaleString('en-US')}
                 </span>
               ) : null
@@ -430,7 +430,7 @@ export function ContactForm({ topics }: { topics: Topic[] }) {
           {status === 'error' ? (
             <div
               role="alert"
-              className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300"
+              className="flex items-start gap-3 border-l-4 border-red-500 bg-background px-4 py-4 text-red-700 dark:text-red-300"
             >
               <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
               <div>
@@ -463,11 +463,11 @@ export function ContactForm({ topics }: { topics: Topic[] }) {
               {loading ? <Loader2 aria-hidden className="animate-spin" /> : <Send aria-hidden />}
               {loading ? 'Sending…' : status === 'error' ? 'Try again' : 'Send message'}
             </Button>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted-foreground">
               Or email{' '}
               <a
                 href={`mailto:${site.email}`}
-                className="inline-block py-1 font-mono text-[13px] text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-brand-ink hover:decoration-brand-ink"
+                className="inline-block py-1 text-foreground underline decoration-tint-strong underline-offset-4 transition-colors hover:decoration-current"
               >
                 {site.email}
               </a>

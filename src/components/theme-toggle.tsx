@@ -53,7 +53,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       onClick={handleClick}
       className={clsx(
-        'relative inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground md:size-9',
+        'relative inline-flex size-11 items-center justify-center rounded-full transition-colors duration-200 hover:bg-tint md:size-9',
         className
       )}
       aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}

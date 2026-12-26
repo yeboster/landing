@@ -16,13 +16,13 @@ Each child directory is one route segment. Content is file-backed. Posts and cas
 
 ## Interface
 
-- `[layout.tsx:RootLayout]` - default export. Renders `<html>`, an inline theme script, a JSON-LD `personSchema` (`@id` is `personId`), a skip link to `#main-content`, and `ThemeProvider` wrapping `ScrollProgress`, `Cursor`, `CommandPaletteHost posts={getPosts()}`, `KonamiMatrix`, `Navbar`, `{children}` and `Footer`.
+- `[layout.tsx:RootLayout]` - default export. Renders `<html>`, an inline theme script, a JSON-LD `personSchema` (`@id` is `personId`), a skip link to `#main-content`, and `ThemeProvider` wrapping `CommandPaletteHost posts={getPosts()}`, `KonamiMatrix`, `Navbar`, `{children}` and `Footer`.
 - `[layout.tsx:metadata]` - title template `%s | ${site.person}` with `defaultTitle`, `metadataBase: new URL(siteUrl)`, `alternates` (the `application/rss+xml` feed `/writing/rss.xml`, no canonical), `openGraph`, `twitter`, `icons` and `manifest: '/site.webmanifest'`.
-- `[layout.tsx:viewport]` - `themeColor` `#faf9fb` (light) and `#14101a` (dark).
-- `[page.tsx:HomePage]` - default export. Renders the `websiteJsonLd()` script, `Hero`, `Highlights`, `SelectedWork caseStudies={caseStudySlugs()}`, `AfterHours` and `ClosingCta`.
+- `[layout.tsx:viewport]` - `themeColor` `#ffffff` (light) and `#14101a` (dark).
+- `[page.tsx:HomePage]` - default export. Renders the `websiteJsonLd()` script, `Hero`, `Services`, `Work caseStudies={caseStudySlugs()}`, `AfterHours` and `ClosingBand`.
 - `[page.tsx:metadata]` - `title: { absolute: defaultTitle }` and canonical `site.siteUrl`.
 - `[navbar.tsx:Navbar]` - default export, `'use client'`. A fixed header taking `hasPosts: boolean`, with desktop `primaryNav(hasPosts)` links, `PaletteTrigger`, `ThemeToggle`, and a mobile disclosure menu (`aria-controls={menuId}`).
-- `[footer.tsx:Footer]` - named export. Renders the brand, `footerNav`, social links from `site.socials`, `mailto:${site.email}`, the `site.booking` link and the copyright year.
+- `[footer.tsx:Footer]` - named export. Renders the logo mark lying down, the tagline, `footerNav`, social links from `site.socials`, `mailto:${site.email}`, the `site.booking` link and the copyright year.
 - `[not-found.tsx:NotFound]` - default export. A terminal-styled 404 page that links to `/`, `/portfolio`, `/about` and `/contact` (`routes`).
 - `[not-found.tsx:metadata]` - `title: '404 — command not found'`.
 - `[template.tsx:Template]` - default export. Wraps `children` in `PageTransition`.
@@ -35,7 +35,7 @@ Each child directory is one route segment. Content is file-backed. Posts and cas
 - about: [./about/README.md](./about/README.md) - `/about`, the About page, which is also the printable CV, plus its OG image.
 - api: [./api/README.md](./api/README.md) - server JSON route handlers: `/api/github-stats` (GitHub counters, upstream fetches cached for 3600 s) and `/api/paris-weather` (Open-Meteo, upstream fetch cached for 900 s).
 - contact: [./contact/README.md](./contact/README.md) - `/contact`, the contact page that hosts `ContactForm` and `ContactAside`, plus its OG image.
-- now: [./now/README.md](./now/README.md) - `/now`, the "Now" page (`NowHero` and `FocusGrid`), plus its OG image.
+- now: [./now/README.md](./now/README.md) - `/now`, the "Now" page (`NowHero` and `FocusList`), plus its OG image.
 - portfolio: [./portfolio/README.md](./portfolio/README.md) - `/portfolio`, the project listing, and `/portfolio/[slug]`, the case-study pages.
 - writing: [./writing/README.md](./writing/README.md) - `/writing`, the post index, `/writing/[slug]`, the post pages, and `/writing/rss.xml`, the RSS 2.0 feed.
 
@@ -50,12 +50,12 @@ Each child directory is one route segment. Content is file-backed. Posts and cas
 
 ## Side Effects
 
-- `[layout.tsx:RootLayout]` - calls `getPosts()` (`src/lib/writing.ts`), which reads `src/content/writing` with `readdirSync` and `readFileSync`. The inline script reads `localStorage.getItem('theme')` and mutates `document.documentElement.classList`. It imports `./globals.css` and loads the Inter, Instrument Serif and JetBrains Mono fonts via `next/font/google`.
+- `[layout.tsx:RootLayout]` - calls `getPosts()` (`src/lib/writing.ts`), which reads `src/content/writing` with `readdirSync` and `readFileSync`. The inline script reads `localStorage.getItem('theme')` and mutates `document.documentElement.classList`. It imports `./globals.css` and loads Schibsted Grotesk and JetBrains Mono (not preloaded: terminal and code only) via `next/font/google`.
 - `[navbar.tsx:Navbar]` - while the menu is open, holds `lockScroll()` (`src/components/scroll-lock.ts`, released on close) and moves focus to the first link. It adds a `keydown` listener on `window` and a `change` listener on `matchMedia('(min-width: 768px)')`, and removes both on cleanup. It listens to `scroll` on `window`, reads `window.scrollY`, and reads `document.activeElement` on each scroll change.
 - `[page.tsx:HomePage]` - `caseStudySlugs()` (`src/lib/projects.ts`) reads `src/content/projects` with `readdirSync` and `readFileSync`.
 - `[sitemap.ts:sitemap]` - `getPosts()` and `getCaseStudies()` read `src/content/writing` and `src/content/projects`. Only posts and case studies carry `lastModified` (their frontmatter `updated`, else `date`); static pages have no known date and omit it.
 - `[footer.tsx:Footer]` - reads `new Date().getFullYear()` at render.
-- `[opengraph-image.tsx:Image]` - `ogImage` in `src/lib/og.tsx` reads `public/images/logo-light.svg` from disk and fetches the Inter font files from `github.com`.
+- `[opengraph-image.tsx:Image]` - `ogImage` in `src/lib/og.tsx` reads the fonts in `src/lib/fonts` from disk.
 - `[not-found.tsx:NotFound]`, `[template.tsx:Template]`, `[robots.ts:robots]` - None in these files.
 
 ## Verification

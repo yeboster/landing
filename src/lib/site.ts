@@ -37,7 +37,6 @@ export const site = {
 
   availability: {
     label: 'Open to freelance & collaborations',
-    detail: 'Anti-fraud, AI and platform work on Rails. I reply within two business days.',
   },
 
   /** Kinds of work worth an email — filters vague leads before they arrive. */

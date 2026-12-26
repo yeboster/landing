@@ -2,7 +2,7 @@
 
 ## Overview
 
-Site-chrome helpers: the navigation link lists with their active-path rule, and the buttons and hint that open the command palette through the shared palette store.
+Site-chrome pieces: the navigation link lists with their active-path rule, the buttons and hint that open the command palette, and the closing invitation above the footer.
 
 ## Interface
 
@@ -12,6 +12,7 @@ Site-chrome helpers: the navigation link lists with their active-path rule, and 
 - `isActivePath(pathname, href): boolean`. `[nav-config.ts:isActivePath]`
 - `PaletteTrigger({ variant?: 'field' | 'icon', className? })`: the default variant is `'field'`. `[palette-trigger.tsx:PaletteTrigger]`
 - `PaletteHint({ className?, children? })`: renders `children` (default `'press'`), then a `<kbd>` with `⌘ K` (`Ctrl K` on non-Apple user agents), then "to search". `[palette-trigger.tsx:PaletteHint]`
+- `ClosingBand({ title?, about? })`: the invitation that ends every page but `/contact` and the 404. It shares the footer's plum ground. `about` is a project slug and makes the button link to `/contact?about=<slug>`. Hidden in print. `[closing-band.tsx:ClosingBand]`
 - `palette-trigger.tsx` is a client component (`'use client'`).
 
 ## Invariants

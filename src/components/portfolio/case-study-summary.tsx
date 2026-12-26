@@ -13,11 +13,11 @@ export function CaseStudySummary({ summary }: { summary: Summary }) {
       <h2 id="summary-title" className="sr-only">
         In short
       </h2>
-      <dl className="grid gap-6 border-t border-border pt-8 md:grid-cols-3 md:gap-8 md:pt-10">
+      <dl className="grid gap-8 md:grid-cols-3 md:gap-12">
         {parts.map(({ key, label }) => (
-          <div key={key}>
-            <dt className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-brand-ink">{label}</dt>
-            <dd className="mt-2 leading-relaxed text-foreground md:mt-3">{summary[key]}</dd>
+          <div key={key} className="border-t-2 border-foreground pt-4">
+            <dt className="text-xl font-semibold tracking-tight">{label}</dt>
+            <dd className="mt-2 text-lg leading-relaxed text-muted-foreground">{summary[key]}</dd>
           </div>
         ))}
       </dl>

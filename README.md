@@ -26,7 +26,7 @@ sends messages from the browser straight to FormSubmit.
 - `tailwind.config.ts` (`config`): `darkMode: 'class'`. Colors are built by `token(name)`
   as `rgb(var(--<name>) / <alpha-value>)`, reading CSS variables from
   `src/app/globals.css`. `content` globs cover `src/components`, `src/app` and `src/lib`.
-  Fonts read `--font-sans`, `--font-serif` and `--font-mono`.
+  Fonts read `--font-sans` and `--font-mono`.
 - `postcss.config.js`: plugins `tailwindcss` and `autoprefixer`.
 - `tsconfig.json`: `strict: true`, path alias `@/*` → `./src/*`.
 - `eslint.config.mjs`: flat config that loads `next/core-web-vitals` through `FlatCompat`
@@ -44,9 +44,9 @@ sends messages from the browser straight to FormSubmit.
 - src: [./src/README.md](./src/README.md) - All application source, split into `app`,
   `components`, `content` and `lib` (see that file for the child contracts).
 - docs: no README - `docs/plans/` holds Markdown plan notes only.
-- public: no README - static icons, `site.webmanifest`, `og-image.png` and
-  `public/images/*` (project and tool logos as PNG, and the site logo as
-  `logo-light.svg` / `logo-dark.svg`).
+- public: no README - static icons, `site.webmanifest`, and `og-image.png` and
+  `public/images/*` (project logos and the site logo), which no page uses any more; they
+  stay for links from elsewhere.
 
 ## Global Invariants
 
@@ -65,22 +65,22 @@ sends messages from the browser straight to FormSubmit.
 - Theme: the `dark` class on `<html>` is the source of truth. An inline script in
   `src/app/layout.tsx` sets it before hydration from `localStorage.theme` or
   `prefers-color-scheme`.
-- Above the fold, entrances are CSS (`.enter` in `src/app/globals.css`) so content shows with
-  the first paint. Scroll-in entrances (`src/components/motion/reveal-on-scroll.tsx`) are sent
-  visible by the server; the browser hides only what is still below the fold, so without
-  JavaScript, with reduced motion and on paper nothing is hidden. There is no animation library.
+- Motion is CSS only (`src/app/globals.css`): entrances (`.enter`, `.enter-group`) play with
+  the first paint, and the logo and the diagrams follow the scroll (`.mark-turn`,
+  `.draw-in-view`) where the browser supports scroll timelines. Without them, without
+  JavaScript, with reduced motion and on paper, everything is simply there.
 - Markdown is rendered to React elements without `dangerouslySetInnerHTML`. Link and
   image URLs are filtered by `safeHref` / `safeSrc` in `src/lib/markdown.tsx`.
 
 ## Global Side Effects
 
 - Build/render-time disk reads: `src/content/writing` and `src/content/projects`
-  (through `loadEntries` in `src/lib/content.ts`), and `public/images/logo-light.svg`
-  (`src/lib/og.tsx`).
+  (through `loadEntries` in `src/lib/content.ts`), and the fonts in
+  `src/lib/fonts` (`src/lib/og.tsx`).
 - Outbound network calls from the server: `api.github.com` (`src/app/api/github-stats`,
-  cached for 3600 seconds), `api.open-meteo.com` (`src/app/api/paris-weather`,
-  cached for 900 seconds), and the Inter font files on `github.com` (`src/lib/og.tsx`).
-- Fonts: `src/app/layout.tsx` loads `Inter`, `Instrument_Serif` and `JetBrains_Mono`
+  cached for 3600 seconds) and `api.open-meteo.com` (`src/app/api/paris-weather`,
+  cached for 900 seconds).
+- Fonts: `src/app/layout.tsx` loads `Schibsted_Grotesk` and `JetBrains_Mono`
   through `next/font/google`.
 - Outbound network calls from the browser: `POST https://formsubmit.co/ajax/<site.email>`
   (`src/components/contact/contact-form.tsx`). Same-origin fetches go to
@@ -122,29 +122,34 @@ Deployed on Vercel. The `main` branch is connected for automatic production depl
 - `src/components/<area>/` — each page's sections (`home/`, `about/`, `now/`, `portfolio/`,
   `writing/`, `contact/`, `chrome/`). Static markup renders on the server; only interactive
   pieces are `'use client'` islands
-- `src/components/ui/` — primitives: `Button`/`ButtonLink`, `Card`, `Eyebrow`,
-  `Section`/`SectionHeader`, `Logo`
-- `src/components/motion/` — `<Reveal>` / `<RevealGroup>` entrance wrappers usable from
-  Server Components; starting points and timings live in `src/lib/motion.ts`
-- `src/components/*.tsx` — shared interaction islands (aurora, split text, tilt card,
-  command palette, cursor, terminal…)
+- `src/components/ui/` — primitives: `Button`/`ButtonLink`, `ArrowLink`, `Availability`,
+  `Section`/`SectionTitle`/`PageHeader`, and `Mark`, the logo
+- `src/components/*.tsx` — shared interaction islands (command palette, terminal, theme…)
 - `src/content/*.ts` — typed page content (about timeline, /now)
 - `src/lib/site.ts` — canonical identity: name, role, employer, availability, socials.
   Change a fact here, not in the pages.
 - `src/lib/projects-data.ts` — the project list shared by `/portfolio` and the homepage
 - `src/content/projects/` — case studies. A file named for a project `slug` turns that
-  card into a case study and links it from the homepage
+  project into a case study and links it from the homepage
 - `src/content/writing/` — posts, read at build time
 - `public/` — icons, logos, and Open Graph image
 
-## Design tokens
+## Design
 
-Colors are CSS variables in `src/app/globals.css`, exposed to Tailwind as `bg-background`,
+Everything comes from the logo: two discs stacked into an 8, with an S running through them.
+It is the hero (`Mark` at poster size), it turns into an infinity sign as the page scrolls, it
+lies down in the footer, and the project diagrams are drawn with the same discs and curves.
+Flat colour, one typeface, large left-aligned titles, square tinted panels and hairline
+tables. No gradients, glows, chips or bordered cards.
+
+Colours are CSS variables in `src/app/globals.css`, exposed to Tailwind as `bg-background`,
 `text-foreground`, `text-muted-foreground`, `bg-card`, `bg-subtle`, `border-border`, `bg-brand`,
-`hover:bg-brand-strong`, `text-brand-ink` and `bg-brand-soft`. Use these instead of raw `gray-*`
-classes or hex values: they switch with the theme and keep the WCAG AA contrast the palette
-was tuned for. Fonts: `font-sans` (Inter), `font-mono` (JetBrains Mono, for labels and code)
-and `font-serif` (Instrument Serif, for one emphasised word per heading at most).
+`text-brand-ink` (links), and `bg-poster` / `fill-poster-disc` for the plum ground. The
+`.poster` class sets that ground with white text and its own focus and selection colours. Use
+these instead of raw palette classes or hex values: they switch with the theme and keep WCAG
+AA contrast. `src/lib/og.tsx` repeats the poster colours for the share images. Fonts:
+`font-sans` (Schibsted Grotesk) for everything, `font-mono` (JetBrains Mono) for the terminal
+and code only.
 
 ## Content rules
 

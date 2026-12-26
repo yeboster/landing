@@ -6,7 +6,7 @@ The `/writing` route segment. It renders the post index from `getPosts()` in `sr
 
 ## Interface
 
-- `[page.tsx:WritingPage]` - default export. Renders `WritingHero`, then `PostList posts={posts}` when `getPosts()` returns any posts, and `WritingEmptyState` otherwise.
+- `[page.tsx:WritingPage]` - default export. Renders `PageHeader` with the RSS link (a plain `<a>`, which `next/link` would try to prefetch), then `PostList posts={posts}` when `getPosts()` returns any posts, and `WritingEmptyState` otherwise.
 - `[page.tsx:metadata]` - `pageMetadata` (`src/lib/metadata.ts`) with `path: '/writing'`, `title: 'Writing'` and a `description`.
 - `[opengraph-image.tsx:Image]` - default export. Returns `ogImage({ title: 'Writing', subtitle: 'Notes on Rails, Rust, Kubernetes, and the AI plumbing in between.' })`.
 - `[opengraph-image.tsx:alt]`, `[opengraph-image.tsx:size]`, `[opengraph-image.tsx:contentType]` - `alt` is `'Writing — notes from the build'`. `size` and `contentType` are re-exported from `@/lib/og`.
@@ -22,7 +22,7 @@ The `/writing` route segment. It renders the post index from `getPosts()` in `sr
 ## Side Effects
 
 - `[page.tsx:WritingPage]` - `getPosts` in `src/lib/writing.ts` reads Markdown files from `src/content/writing` with `readdirSync` and `readFileSync`. Drafts are included only when `process.env.NODE_ENV === 'development'`.
-- `[opengraph-image.tsx:Image]` - `ogImage` in `src/lib/og.tsx` reads `public/images/logo-light.svg` from disk and fetches the Inter font files from `github.com`.
+- `[opengraph-image.tsx:Image]` - `ogImage` in `src/lib/og.tsx` reads the fonts in `src/lib/fonts` from disk.
 
 ## Verification
 

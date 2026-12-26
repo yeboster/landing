@@ -2,11 +2,10 @@
 
 ## Overview
 
-Components for the contact page: the hero, a client-side enquiry form that posts from the browser to FormSubmit, a sidebar with booking, social and engagement details, and a copy-email button. All values about the person (email, booking URL, socials, response time, engagements) come from `site` in `@/lib/site`.
+Components for the contact page: a client-side enquiry form that posts from the browser to FormSubmit, an aside with booking, social and engagement details, and a copy-email button. All values about the person (email, booking URL, socials, response time, engagements) come from `site` in `@/lib/site`.
 
 ## Interface
 
-- `ContactHero()`: hero section with no props. `<Aurora maxOffset={14}>` wraps only the two `.aurora` glow layers; the eyebrow, heading, `site.availability.detail` and `AvailabilityBadge` sit in a sibling `div.container`. Server component. `[contact-hero.tsx:ContactHero]`
 - `ContactForm({ topics: Topic[] })`: enquiry form. `topics` are the projects `/contact?about=<slug>` can name. Client component (`'use client'`). `[contact-form.tsx:ContactForm]`
 - `readDraft`, `saveDraft`, `clearDraft`, `opener(search, topics)`, `mailtoHref(draft)`, `FIELDS` and the types `Draft` and `Topic`: the form's logic that needs no React. `[draft.ts:readDraft]`
 - `ContactAside()`: sidebar with no props, showing booking, a "Good fit" list, social links and `CopyEmail`. Server component. `[contact-aside.tsx:ContactAside]`

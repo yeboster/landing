@@ -78,7 +78,7 @@ function inline(text: string): ReactNode[] {
       nodes.push(
         <code
           key={key}
-          className="rounded-md border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[0.85em] font-medium text-foreground"
+          className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] font-medium text-foreground"
         >
           {code}
         </code>,
@@ -390,10 +390,9 @@ function renderBlock(block: Block, key: React.Key, nested = false): ReactNode {
 
     case 'code':
       return (
-        <figure key={key} className="mt-8 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <figure key={key} className="mt-8 overflow-hidden bg-subtle">
           {block.lang ? (
-            <figcaption className="flex items-center gap-2 border-b border-border bg-subtle px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-              <span aria-hidden className="size-1.5 rounded-full bg-brand" />
+            <figcaption className="flex items-center gap-2 border-b border-foreground/10 px-5 py-2 text-sm text-muted-foreground">
               {block.lang}
             </figcaption>
           ) : null}
@@ -431,14 +430,14 @@ function renderBlock(block: Block, key: React.Key, nested = false): ReactNode {
       return (
         <figure key={key} className="mt-8">
           {/* eslint-disable-next-line @next/next/no-img-element -- Markdown images carry no dimensions for next/image. */}
-          <img src={block.src} alt={block.alt} loading="lazy" decoding="async" className="w-full rounded-2xl border border-border bg-subtle" />
-          {block.title ? <figcaption className="mt-3 text-center font-mono text-xs text-muted-foreground">{block.title}</figcaption> : null}
+          <img src={block.src} alt={block.alt} loading="lazy" decoding="async" className="w-full bg-subtle" />
+          {block.title ? <figcaption className="mt-3 text-muted-foreground">{block.title}</figcaption> : null}
         </figure>
       )
 
     case 'quote':
       return (
-        <blockquote key={key} className="mt-8 border-l-2 border-brand pl-6 text-[1.1em] italic text-foreground/75">
+        <blockquote key={key} className="mt-8 border-l-4 border-brand pl-6 text-[1.15em] font-medium">
           {block.paragraphs.map((source, n) => (
             <p key={n} className={n ? 'mt-4' : undefined}>
               {inline(source)}
@@ -449,7 +448,7 @@ function renderBlock(block: Block, key: React.Key, nested = false): ReactNode {
 
     case 'table':
       return (
-        <div key={key} tabIndex={0} className="mt-8 overflow-x-auto rounded-2xl border border-border bg-card">
+        <div key={key} tabIndex={0} className="mt-8 overflow-x-auto border-y border-border">
           <table className="w-full border-collapse text-[0.875em] leading-relaxed">
             <thead className="bg-subtle">
               <tr>
@@ -458,7 +457,7 @@ function renderBlock(block: Block, key: React.Key, nested = false): ReactNode {
                     key={c}
                     scope="col"
                     className={cn(
-                      'border-b border-border px-4 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground',
+                      'border-b border-border px-4 py-2.5 font-semibold',
                       ALIGN[block.align[c] ?? 'left'],
                     )}
                   >
@@ -492,7 +491,7 @@ function renderBlock(block: Block, key: React.Key, nested = false): ReactNode {
             nested ? 'mt-3' : 'mt-6',
             'space-y-3 pl-6',
             block.ordered
-              ? 'list-decimal marker:font-mono marker:text-[0.85em] marker:text-muted-foreground'
+              ? 'list-decimal marker:font-semibold marker:text-brand-ink'
               : 'list-disc marker:text-brand',
           )}
         >

@@ -10,20 +10,22 @@
 @layer base {
   :root {
     color-scheme: light;
-    --background: 250 249 251; /* #faf9fb */
+    --background: 255 255 255;
     --foreground: 26 19 32; /* #1a1320 */
-    --subtle: 244 242 246; /* alternate section background */
+    --subtle: 246 241 246; /* tinted panels */
     --card: 255 255 255;
-    --muted: 244 242 246; /* chips, hovers */
-    --muted-foreground: 107 99 117; /* 5.1:1 on subtle */
-    --border: 230 225 234;
+    --muted: 246 241 246; /* hovers, code */
+    --muted-foreground: 98 88 107; /* #62586b, 6:1 on subtle */
+    --border: 221 211 222;
 
     --brand: 159 79 157; /* #9f4f9d */
-    --brand-strong: 122 58 120; /* #7a3a78 */
-    --brand-ink: 142 64 140; /* 5.8:1 on subtle, AA on the hero glow */
-    --brand-soft: 248 238 248;
+    --brand-ink: 135 59 133; /* links, 6.4:1 on subtle */
 
-    /* Kept for components that read the accent from CSS (focus ring, canvas). */
+    /* The flat plum ground of the hero and the closing band, with the logo's two discs on it. */
+    --poster: 143 67 141; /* #8f438d, white on it is 6.1:1 */
+    --poster-disc: 114 49 111; /* #72316f */
+
+    /* Read by plain CSS (focus ring). */
     --accent: #9f4f9d;
   }
 
@@ -31,17 +33,18 @@
     color-scheme: dark;
     --background: 20 16 26; /* #14101a */
     --foreground: 243 240 246; /* #f3f0f6 */
-    --subtle: 26 21 34;
-    --card: 32 26 41; /* #201a29 */
-    --muted: 54 46 67;
-    --muted-foreground: 172 163 184; /* #aca3b8, 5.3:1 on muted */
-    --border: 58 49 71; /* #3a3147 */
+    --subtle: 31 24 40;
+    --card: 20 16 26;
+    --muted: 42 33 53;
+    --muted-foreground: 178 168 190; /* #b2a8be */
+    --border: 61 50 75;
 
-    --brand-strong: 168 86 166; /* white text on it keeps AA */
-    --brand-ink: 211 143 209; /* #d38fd1, 5.3:1 on muted */
-    --brand-soft: 56 33 60;
+    --brand-ink: 219 154 217; /* #db9ad9 */
 
-    /* The logo hue is under 3:1 on dark cards, too faint for a focus ring. */
+    --poster: 58 24 61; /* #3a183d */
+    --poster-disc: 143 67 141;
+
+    /* The logo hue is under 3:1 on dark panels, too faint for a focus ring. */
     --accent: rgb(var(--brand-ink));
   }
 
@@ -76,30 +79,19 @@
     outline-offset: 2px;
   }
 
-  html.custom-cursor,
-  html.custom-cursor * {
-    cursor: none;
+  /* On plum the accent would vanish: rings follow the white text instead. */
+  .poster *:focus-visible {
+    outline-color: currentColor;
   }
 }
 
 @layer utilities {
-  /* Emphasised word in a heading. Ends on foreground, not transparent, so the
-     last letters never fade out. */
-  .text-gradient-brand {
-    background-image: linear-gradient(100deg, rgb(var(--brand-ink)) 0%, rgb(var(--brand-strong)) 50%, rgb(var(--brand-ink)) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  /* Flat plum ground, always with white text. */
+  .poster {
+    @apply bg-poster text-white;
   }
-
-  /* Faint dotted grid used behind heroes and banners. */
-  .bg-grid {
-    background-image: radial-gradient(rgb(var(--foreground) / 0.08) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-
-  .mask-radial {
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 100%);
+  .poster ::selection {
+    background: rgb(255 255 255 / 0.3);
   }
 }
 
@@ -141,10 +133,56 @@
   animation: page-enter 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
-/* Waiting to scroll into view. Only ever set by reveal-on-scroll.tsx, which
-   also plays the entrance, so without JavaScript nothing is hidden. */
-[data-reveal='hidden'] {
-  opacity: 0;
+/*
+ * The logo at poster size (ui/mark.tsx). Its lines draw themselves with the
+ * first paint, and the 8 turns into an infinity sign as the page scrolls.
+ * Without scroll timelines it stays upright.
+ */
+@keyframes mark-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes mark-grow {
+  from {
+    transform: scale(0.7);
+  }
+}
+
+@keyframes mark-turn {
+  to {
+    rotate: 90deg;
+  }
+}
+
+.mark-draw path {
+  stroke-dasharray: 1;
+  animation: mark-draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+
+.mark-draw circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mark-grow 1.1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mark-turn {
+      animation: mark-turn linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+
+    /* Diagram lines draw as they come into view. */
+    .draw-in-view path[pathLength] {
+      stroke-dasharray: 1;
+      animation: mark-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+    }
+  }
 }
 
 /*
@@ -169,81 +207,7 @@
   }
 }
 
-/* A line that draws itself as its container scrolls past (career timeline).
-   Browsers without scroll timelines, and visitors who asked for less motion,
-   get it fully drawn. */
-@keyframes scroll-draw {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .scroll-draw {
-      animation: scroll-draw linear both;
-      animation-timeline: view();
-      /* From the container's top at 75% of the viewport to its end at 60%. */
-      animation-range: cover 25vh cover calc(100% - 60vh);
-    }
-  }
-}
-
-/* Hero glow blobs. */
-@keyframes aurora {
-  0%,
-  100% {
-    transform: translate3d(-3%, -2%, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(3%, 2%, 0) scale(1.08);
-  }
-}
-
-.aurora {
-  animation: aurora 16s ease-in-out infinite;
-}
-
-/* Film grain. The layer is only 20% larger than the viewport (the jitter
-   never moves it more than ~7%), which keeps the composited texture small. */
-.grain {
-  position: fixed;
-  inset: -10%;
-  width: 120%;
-  height: 120%;
-  pointer-events: none;
-  z-index: 90;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 256px;
-  animation: grain-jitter 1s steps(8) infinite;
-}
-
-.dark .grain {
-  opacity: 0.05;
-}
-
-@keyframes grain-jitter {
-  0% { transform: translate(0, 0); }
-  10% { transform: translate(-2%, -4%); }
-  20% { transform: translate(-6%, 2%); }
-  30% { transform: translate(4%, -6%); }
-  40% { transform: translate(-4%, 6%); }
-  50% { transform: translate(6%, 4%); }
-  60% { transform: translate(-6%, -2%); }
-  70% { transform: translate(2%, 6%); }
-  80% { transform: translate(4%, -2%); }
-  90% { transform: translate(-2%, 4%); }
-  100% { transform: translate(0, 0); }
-}
-
-/* Touch devices: keep the grain but not its jitter, which would keep a
-   full-screen layer compositing for as long as the page is open. */
 @media (pointer: coarse) {
-  .grain {
-    animation: none;
-  }
-
   /* iOS Safari zooms the whole page when a focused field is under 16px. */
   input,
   select,
@@ -263,16 +227,11 @@
     transition-delay: 0s !important;
   }
 
-  .grain,
   .enter,
   .enter-group > *,
-  .page-enter {
+  .page-enter,
+  .mark-draw * {
     animation: none !important;
-  }
-
-  /* For a preference switched on mid-visit; reveals start none otherwise. */
-  [data-reveal='hidden'] {
-    opacity: 1;
   }
 }
 
@@ -301,8 +260,6 @@
 
   nav,
   footer,
-  .grain,
-  .aurora,
   .fixed,
   [data-print='hide'] {
     display: none !important;
@@ -315,11 +272,6 @@
   .enter,
   .enter-group > * {
     animation: none !important;
-  }
-
-  /* Sections never scrolled into view would print blank. */
-  [data-reveal='hidden'] {
-    opacity: 1;
   }
 
   /* On screen a hero slides under the transparent navbar; paper has no navbar. */

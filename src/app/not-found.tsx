@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { PaletteHint } from '@/components/chrome/palette-trigger'
-import { Eyebrow } from '@/components/ui/eyebrow'
+import { Mark } from '@/components/ui/mark'
 
 export const metadata: Metadata = { title: '404 — command not found' }
 
@@ -23,25 +23,29 @@ function Prompt() {
 
 export default function NotFound() {
   return (
-    <main className="relative -mt-16 flex flex-1 items-center overflow-hidden pb-20 pt-32 md:pb-24">
-      <div aria-hidden="true" className="bg-grid mask-radial pointer-events-none absolute inset-0" />
-
-      <div className="container relative flex flex-col items-center text-center">
-        <Eyebrow>Error 404</Eyebrow>
-        <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">
-          This page <em className="font-serif font-normal italic">doesn&apos;t</em> exist.
-        </h1>
-        <p className="mt-4 max-w-md text-muted-foreground">
-          The link may be broken, or I haven&apos;t built this page yet. One of these will get you back on track.
-        </p>
+    <main className="flex flex-1 items-center py-16 md:py-24">
+      <div className="container grid gap-x-14 gap-y-12 lg:grid-cols-12 lg:items-center">
+        <div className="lg:col-span-6">
+          {/* 404, with the logo for a zero. The heading says it in words. */}
+          <p aria-hidden="true" className="flex items-center gap-[0.06em] text-[clamp(7rem,24vw,13rem)] font-semibold leading-none tracking-[-0.05em]">
+            4<Mark stroke={34} className="size-[0.78em]" />4
+          </p>
+          <h1 className="mt-6 text-4xl font-semibold tracking-[-0.035em] md:text-5xl">This page doesn&apos;t exist</h1>
+          <p className="mt-4 max-w-md text-lg leading-relaxed text-muted-foreground">
+            The link may be broken, or I haven&apos;t built this page yet. One of these will get you back on track.
+          </p>
+          <p className="mt-6 hidden text-muted-foreground md:block">
+            <PaletteHint>Or press</PaletteHint>
+          </p>
+        </div>
 
         {/* The `dark` scope keeps the terminal dark in both themes while still using the tokens. */}
-        <div className="dark mt-10 w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-background text-left font-mono text-sm text-foreground shadow-lift">
-          <div className="flex items-center gap-2 border-b border-border bg-card px-4 py-3">
+        <div className="dark w-full overflow-hidden rounded-xl bg-background font-mono text-[15px] text-foreground ring-1 ring-border lg:col-span-6">
+          <div className="flex items-center gap-2 border-b border-border px-4 py-3">
             <span aria-hidden="true" className="flex gap-1.5">
-              <span className="size-3 rounded-full bg-muted" />
-              <span className="size-3 rounded-full bg-muted" />
-              <span className="size-3 rounded-full bg-muted" />
+              <span className="size-2.5 rounded-full bg-foreground/15" />
+              <span className="size-2.5 rounded-full bg-foreground/15" />
+              <span className="size-2.5 rounded-full bg-foreground/15" />
             </span>
             <span className="ml-2 text-xs text-muted-foreground">marco@bon.so ~ zsh</span>
           </div>
@@ -77,9 +81,6 @@ export default function NotFound() {
           </div>
         </div>
 
-        <p className="mt-6 hidden font-mono text-xs text-muted-foreground md:block">
-          <PaletteHint>or press</PaletteHint>
-        </p>
       </div>
     </main>
   )

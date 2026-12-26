@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 
-import { FocusGrid } from '@/components/now/focus-grid'
+import { FocusList } from '@/components/now/focus-list'
 import { NowHero } from '@/components/now/now-hero'
-import { ContactCta } from '@/components/portfolio/contact-cta'
+import { ClosingBand } from '@/components/chrome/closing-band'
 import { pageMetadata } from '@/lib/metadata'
 import { site } from '@/lib/site'
 
@@ -14,10 +14,10 @@ export const metadata: Metadata = pageMetadata({
 
 export default function NowPage() {
   return (
-    <main className="-mt-16 flex-1 overflow-x-clip">
+    <main className="flex-1">
       <NowHero />
-      <FocusGrid />
-      <ContactCta title="Want to work together?" />
+      <FocusList />
+      <ClosingBand title="Want to work together?" />
     </main>
   )
 }

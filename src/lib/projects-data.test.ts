@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { projectLinks, projects, type Project } from './projects-data'
 
-const project = (over: Partial<Project>): Project => ({ slug: 'a', title: 'A', description: '', alt: '', tags: [], ...over })
+const project = (over: Partial<Project>): Project => ({ slug: 'a', title: 'A', description: '', tags: [], ...over })
 
 describe('projectLinks', () => {
   it('puts the live site before the code', () => {

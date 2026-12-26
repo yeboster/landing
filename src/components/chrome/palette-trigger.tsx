@@ -36,7 +36,7 @@ export function PaletteTrigger({ variant = 'field', className }: PaletteTriggerP
         aria-label="Search the site"
         aria-haspopup="dialog"
         className={clsx(
-          'inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground',
+          'inline-flex size-11 items-center justify-center rounded-full transition-colors duration-200 hover:bg-tint',
           className
         )}
       >
@@ -52,14 +52,14 @@ export function PaletteTrigger({ variant = 'field', className }: PaletteTriggerP
       aria-haspopup="dialog"
       aria-keyshortcuts="Meta+K Control+K"
       className={clsx(
-        'group inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card/60 pl-3 pr-1.5 text-sm text-muted-foreground transition-colors duration-200 hover:border-foreground/20 hover:text-foreground',
+        'inline-flex h-9 items-center gap-2 rounded-full px-3 text-[15px] font-medium transition-colors duration-200 hover:bg-tint',
         className
       )}
     >
-      <Search aria-hidden="true" className="size-3.5" />
+      <Search aria-hidden="true" className="size-4" />
       <span className="hidden lg:inline">Search</span>
       <span className="sr-only lg:hidden">Search</span>
-      <kbd className="ml-1 lg:ml-2 inline-flex h-6 items-center rounded-full border border-border bg-muted px-2 font-mono text-[10px] font-medium text-muted-foreground transition-colors group-hover:text-foreground">
+      <kbd className="font-sans text-[13px]">
         <span className="sr-only">Shortcut: </span>
         <Shortcut />
       </kbd>
@@ -74,10 +74,10 @@ export function PaletteHint({ className, children }: { className?: string; child
       type="button"
       onClick={() => openCommandPalette()}
       aria-haspopup="dialog"
-      className={clsx('inline-flex items-center gap-1.5 transition-colors hover:text-foreground', className)}
+      className={clsx('inline-flex items-center gap-1.5 underline-offset-4 hover:underline', className)}
     >
       {children ?? 'press'}
-      <kbd className="rounded border border-border bg-muted/60 px-1.5 py-px font-mono text-[11px]">
+      <kbd className="rounded border border-tint-strong px-1.5 font-sans text-[13px]">
         <Shortcut />
       </kbd>
       to search
